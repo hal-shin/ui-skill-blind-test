@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UI Skill Blind Test</title>
+<meta name="description" content="Judge three AI-generated UI designs per round, blind, then reveal which skill made which. A companion to Hal Shin's video.">
+<style>
+  :root {
+    --bg: #101014; --panel: #17171c; --panel2: #1e1e25; --border: #2a2a33;
+    --text: #e8e8ec; --muted: #9a9aa5; --accent: #6366f1; --accent2: #818cf8;
+    --gold: #f59e0b; --silver: #94a3b8; --bronze: #b45309; --ok: #34d399;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 10px 18px;
+    border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 20; flex-wrap: wrap; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; letter-spacing: .2px; }
+  .progress { color: var(--muted); font-size: 12.5px; }
+  .progress b { color: var(--text); }
+  #tasknav { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tpill { border: 1px solid var(--border); background: var(--panel); color: var(--muted);
+    border-radius: 999px; padding: 4px 12px; font-size: 12.5px; cursor: pointer; }
+  .tpill:hover { border-color: var(--accent); color: var(--text); }
+  .tpill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tpill.voted::after { content: " ✓"; color: var(--ok); }
+  .tpill.active.voted::after { color: #d9fbe9; }
+  main { padding: 14px 18px 40px; }
+  .about { background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 16px; margin-bottom: 14px; }
+  .about summary { cursor: pointer; color: var(--muted); font-size: 12.5px; user-select: none; }
+  .about p { color: #c6c6cf; font-size: 13px; margin: 10px 0 6px; max-width: 900px; }
+  .about a { color: var(--accent2); }
+  .taskbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+  .taskbar h2 { font-size: 16px; margin: 0; font-weight: 600; }
+  details.brief { flex-basis: 100%; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 14px; }
+  details.brief summary { cursor: pointer; color: var(--muted); font-size: 12.5px; user-select: none; }
+  details.brief pre { white-space: pre-wrap; font: 12.5px/1.6 ui-monospace, monospace; color: #c6c6cf; margin: 8px 0 4px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+  .seg button { background: var(--panel); color: var(--muted); border: none; padding: 6px 14px;
+    font-size: 12.5px; cursor: pointer; }
+  .seg button.active { background: var(--panel2); color: var(--text); font-weight: 600; }
+  label.sync { color: var(--muted); font-size: 12.5px; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .hint { color: var(--muted); font-size: 11.5px; margin-left: auto; }
+  kbd { background: var(--panel2); border: 1px solid var(--border); border-bottom-width: 2px;
+    border-radius: 4px; padding: 0 5px; font: 11px ui-monospace, monospace; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 1280px) { .cols { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 700px) { .cols { grid-template-columns: 1fr; } }
+  .cand { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    display: flex; flex-direction: column; }
+  .cand.r1 { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+  .cand.r2 { border-color: var(--silver); }
+  .cand.r3 { border-color: var(--bronze); }
+  .cand-head { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  .badge { font-weight: 700; font-size: 13px; background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 7px; padding: 2px 9px; }
+  .rank { font-size: 12px; font-weight: 600; }
+  .r1 .rank { color: var(--gold); } .r2 .rank { color: var(--silver); } .r3 .rank { color: var(--bronze); }
+  .cand-head .spacer { flex: 1; }
+  .cand-head a { color: var(--accent2); font-size: 12px; text-decoration: none; }
+  .cand-head a:hover { text-decoration: underline; }
+  .pickbtn { background: var(--accent); color: #fff; border: none; border-radius: 7px;
+    padding: 5px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .pickbtn:disabled { background: var(--panel2); color: var(--muted); cursor: default; }
+  .shotbox { height: 72vh; overflow-y: auto; overflow-x: hidden; background: #0a0a0d; scrollbar-width: thin; }
+  .shotbox img { width: 100%; display: block; }
+  .shotbox.mobileview { display: flex; justify-content: center; align-items: flex-start; }
+  .shotbox.mobileview img { width: min(390px, 100%); height: auto; flex: none; }
+  .footerbar { display: flex; gap: 12px; align-items: flex-start; margin-top: 14px; flex-wrap: wrap; }
+  textarea#note { flex: 1; min-width: 260px; background: var(--panel); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font: inherit; min-height: 40px; resize: vertical; }
+  .ghost { background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 9px; padding: 8px 14px; font-size: 12.5px; cursor: pointer; }
+  .ghost:hover { color: var(--text); }
+  #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: var(--panel2); border: 1px solid var(--accent); color: var(--text);
+    border-radius: 10px; padding: 9px 18px; font-size: 13px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 50; }
+  #toast.show { opacity: 1; }
+  .done { text-align: center; padding: 80px 20px; }
+  .done h2 { font-size: 22px; }
+  .done p { color: var(--muted); }
+  .waiting { color: var(--muted); text-align: center; padding: 60px 0; }
+  #revealbtn { margin-left: auto; background: var(--gold); color: #1a1204; border: none;
+    border-radius: 9px; padding: 6px 16px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  #revealbtn:hover { filter: brightness(1.1); }
+  .reveal-wrap { max-width: 860px; margin: 0 auto; }
+  .reveal-wrap h2 { font-size: 20px; margin: 18px 0 4px; }
+  .reveal-wrap .sub { color: var(--muted); margin: 0 0 22px; }
+  .round { background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px 22px; margin-bottom: 16px; }
+  .round h3 { margin: 0 0 12px; font-size: 15px; }
+  .round h3 .rnum { color: var(--muted); font-weight: 600; margin-right: 8px; }
+  .unmask { background: var(--accent); color: #fff; border: none; border-radius: 9px;
+    padding: 9px 20px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .unmask:disabled { background: var(--panel2); color: var(--muted); cursor: default; }
+  .idrow { display: flex; align-items: baseline; gap: 12px; padding: 7px 0; font-size: 15px; }
+  .idrow .place { width: 84px; font-weight: 700; font-size: 12.5px; }
+  .idrow.p1 .place { color: var(--gold); } .idrow.p2 .place { color: var(--silver); } .idrow.p3 .place { color: var(--bronze); }
+  .idrow .badge { font-size: 12.5px; }
+  .idrow .arm { font-weight: 700; }
+  .idrow.p1 .arm { color: var(--gold); font-size: 17px; }
+  .idrow .flags { color: var(--muted); font-size: 11.5px; margin-left: auto; text-align: right; }
+  .round .note { color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--border);
+    margin-top: 10px; padding-top: 10px; }
+  .tally { background: var(--panel2); border: 1px solid var(--gold); border-radius: 14px; padding: 20px 24px; }
+  .tally h3 { margin: 0 0 12px; font-size: 15px; color: var(--gold); }
+  .tallyrow { display: flex; align-items: baseline; gap: 12px; padding: 5px 0; font-size: 16px; }
+  .tallyrow b { min-width: 180px; }
+  .tallyrow .bar { height: 10px; background: var(--gold); border-radius: 5px; }
+  .tallyrow .n { color: var(--muted); font-size: 13px; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px;
+    border-top: 1px solid var(--border); }
+  footer a { color: var(--accent2); }
+</style>
+</head>
+<body>
+<header>
+  <h1>UI Skill Blind Test</h1>
+  <nav id="tasknav"></nav>
+  <span class="progress" id="progress"></span>
+  <button id="revealbtn" style="display:none">Reveal</button>
+  <button class="ghost" id="resetbtn" style="display:none" title="Clear all rankings and notes from this browser">Reset test</button>
+</header>
+<main id="main"><div class="waiting">Loading…</div></main>
+<footer>
+  Three UI-design skills for coding agents, one identical brief per round, same model (Claude Fable 5) —
+  only the skill differed. Judge blind, then reveal. A companion to the video by
+  <a href="https://www.youtube.com/@halshin_software" target="_blank" rel="noopener">Hal Shin</a>.
+</footer>
+<div id="toast"></div>
+
+<script>
+const KEY = 'judge-first-then-peek';
+const STORE = 'uisbt-votes';
+let DATA = null;         // static payload: tasks + sealed identities
+let S = null;            // view state (tasks merged with local votes)
+let cur = 0;             // current task index
+let view = 'desktop';    // desktop | mobile | dark
+let picks = [];          // ranking in progress, e.g. ['Y','X']
+let sync = true;
+let noteTimer = null;
+let mode = 'judge';      // judge | reveal
+let R = null;            // reveal payload (computed on entering reveal mode)
+let unmasked = 0;        // how many rounds have been revealed on screen
+
+function loadVotes() {
+  try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; }
+}
+function persistVotes(v) { localStorage.setItem(STORE, JSON.stringify(v)); }
+
+async function load() {
+  if (!DATA) DATA = await (await fetch('data.json')).json();
+  const votes = loadVotes();
+  S = { tasks: DATA.tasks.map(t => ({ ...t, ready: true, vote: votes[t.id] || null })) };
+  const firstUnvoted = S.tasks.findIndex(t => !t.vote);
+  if (cur === 0 && firstUnvoted > 0) cur = firstUnvoted;
+  render();
+}
+
+function votedCount() { return S.tasks.filter(t => t.vote && t.vote.ranking).length; }
+
+function render() {
+  const nav = document.getElementById('tasknav');
+  nav.innerHTML = '';
+  S.tasks.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = 'tpill' + (i === cur ? ' active' : '') + (t.vote && t.vote.ranking ? ' voted' : '');
+    b.textContent = (i + 1) + '. ' + t.title.split('—')[0].trim();
+    b.title = t.title;
+    b.onclick = () => { cur = i; picks = []; mode = 'judge'; render(); };
+    nav.appendChild(b);
+  });
+  document.getElementById('progress').innerHTML = `<b>${votedCount()}</b>/${S.tasks.length} judged`;
+  const rb = document.getElementById('revealbtn');
+  rb.style.display = votedCount() === S.tasks.length && mode === 'judge' ? '' : 'none';
+  document.getElementById('resetbtn').style.display = votedCount() > 0 ? '' : 'none';
+
+  if (mode === 'reveal') return renderReveal();
+
+  const t = S.tasks[cur];
+  const main = document.getElementById('main');
+  if (votedCount() === S.tasks.length) {
+    main.innerHTML = `<div class="done"><h2>All ${S.tasks.length} rounds judged 🎉</h2>
+      <p>Your picks are saved in this browser. Hit <b>Reveal</b> in the header to unblind, round by round.<br>
+      You can still revisit any round above and change a ranking first.</p></div>`;
+    if (!t) return;
+  }
+  const existing = t.vote && t.vote.ranking ? t.vote.ranking : null;
+  const ranking = picks.length ? picks : (existing || []);
+  const rankOf = l => { const i = ranking.indexOf(l); return i === -1 ? 0 : i + 1; };
+  const rankWord = ['', '1st — best', '2nd', '3rd'];
+
+  main.innerHTML = `
+    <details class="about"><summary>What is this?</summary>
+      <p>Each round, the same design brief was given to three fresh, isolated coding agents on the same
+      model — the only difference was which UI-design skill each one was loaded with. The outputs are
+      shown as <b>X</b>, <b>Y</b>, <b>Z</b> in a fresh random order per round. Rank all three rounds
+      best-first, and the Reveal unlocks to show which skill made which — the same unblinding flow used
+      in the video. Your rankings stay in your browser; nothing is uploaded.</p>
+    </details>
+    <div class="taskbar">
+      <h2>${t.title}</h2>
+      <span class="seg">
+        <button data-v="desktop" class="${view === 'desktop' ? 'active' : ''}">Desktop</button>
+        <button data-v="mobile" class="${view === 'mobile' ? 'active' : ''}">Mobile</button>
+        <button data-v="dark" class="${view === 'dark' ? 'active' : ''}">Dark</button>
+      </span>
+      <label class="sync"><input type="checkbox" id="synccb" ${sync ? 'checked' : ''}> sync scroll</label>
+      <span class="hint">rank: click “This one” best-first, or <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> per column · <kbd>v</kbd> view · <kbd>←</kbd><kbd>→</kbd> tasks</span>
+      <details class="brief"><summary>Show brief</summary><pre>${t.brief.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre></details>
+    </div>
+    <div class="cols">
+      ${t.labels.map(l => `
+        <div class="cand r${rankOf(l)}" data-label="${l}">
+          <div class="cand-head">
+            <span class="badge">${l}</span>
+            <span class="rank">${rankWord[rankOf(l)] || ''}</span>
+            <span class="spacer"></span>
+            <a href="live/${t.id}/${l}.html" target="_blank" rel="noopener">open live ↗</a>
+            <button class="pickbtn" data-pick="${l}" ${rankOf(l) ? 'disabled' : ''}>${rankOf(l) ? '✓' : 'This one'}</button>
+          </div>
+          <div class="shotbox ${view === 'mobile' ? 'mobileview' : ''}">
+            <img src="shots/${t.id}/${l}-${view}.png" alt="candidate ${l} ${view}" loading="lazy">
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="footerbar">
+      <button class="ghost" id="clearbtn">Clear ranking</button>
+      <textarea id="note" placeholder="Optional notes — what decided it?">${t.vote && t.vote.note ? t.vote.note : ''}</textarea>
+    </div>`;
+
+  main.querySelectorAll('.seg button').forEach(b => b.onclick = () => { view = b.dataset.v; render(); });
+  main.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => pick(b.dataset.pick));
+  document.getElementById('clearbtn').onclick = () => { picks = []; saveVote(null); };
+  document.getElementById('synccb').onchange = e => { sync = e.target.checked; render(); };
+  document.getElementById('note').oninput = e => {
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => saveNote(e.target.value), 600);
+  };
+  wireSyncScroll(main);
+}
+
+function unseal() {
+  const bytes = Uint8Array.from(atob(DATA.sealed), c => c.charCodeAt(0));
+  const out = bytes.map((b, i) => b ^ KEY.charCodeAt(i % KEY.length));
+  return JSON.parse(new TextDecoder().decode(out));
+}
+
+function computeReveal() {
+  const votes = loadVotes();
+  const judged = DATA.tasks.filter(t => votes[t.id] && votes[t.id].ranking);
+  if (judged.length < DATA.tasks.length) {
+    return { locked: true, judged: judged.length, total: DATA.tasks.length };
+  }
+  const ids = unseal();
+  const tally = {};
+  const rounds = DATA.tasks.map((t, i) => {
+    const identities = ids[t.id];
+    for (const name of Object.values(identities)) if (!(name in tally)) tally[name] = 0;
+    const vote = votes[t.id];
+    const winner = identities[vote.ranking[0]];
+    tally[winner] = (tally[winner] || 0) + 1;
+    return { id: t.id, num: i + 1, title: t.title, ranking: vote.ranking, note: vote.note || '', identities, checks: t.checks || null };
+  });
+  return { locked: false, rounds, tally };
+}
+
+function enterReveal() {
+  const data = computeReveal();
+  if (data.locked) { toast(`Locked — ${data.judged}/${data.total} judged`); return; }
+  R = data;
+  mode = 'reveal';
+  unmasked = 0;
+  render();
+}
+
+function flagsLine(checks, label) {
+  if (!checks || !checks[label]) return '';
+  const c = checks[label];
+  const parts = [];
+  parts.push(c.axeNodes ? `${c.axeNodes} a11y node${c.axeNodes === 1 ? '' : 's'} (${c.axeRules.join(', ')})` : 'a11y clean');
+  parts.push(c.consoleErrors ? `${c.consoleErrors} console error${c.consoleErrors === 1 ? '' : 's'}` : 'no console errors');
+  parts.push(c.mobileOverflowPx ? `${c.mobileOverflowPx}px overflow @390` : 'no overflow');
+  return parts.join(' · ');
+}
+
+function renderReveal() {
+  const main = document.getElementById('main');
+  const places = ['1st — best', '2nd', '3rd'];
+  const allOpen = unmasked >= R.rounds.length;
+  const maxTally = Math.max(...Object.values(R.tally));
+  main.innerHTML = `
+    <div class="reveal-wrap">
+      <h2>The Unblinding</h2>
+      <p class="sub">Rounds unblind one at a time, in judging order. <kbd>Enter</kbd> reveals the next round.</p>
+      ${R.rounds.map((r, i) => `
+        <div class="round">
+          <h3><span class="rnum">Round ${r.num}</span>${r.title}</h3>
+          ${i < unmasked ? `
+            ${r.ranking.map((l, p) => `
+              <div class="idrow p${p + 1}">
+                <span class="place">${places[p]}</span>
+                <span class="badge">${l}</span>
+                <span class="arm">${r.identities[l]}</span>
+                <span class="flags">${flagsLine(r.checks, l)}</span>
+              </div>`).join('')}
+            ${r.note ? `<div class="note">my note: ${r.note.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</div>` : ''}
+          ` : `
+            <button class="unmask" data-round="${i}" ${i === unmasked ? '' : 'disabled'}>
+              ${i === unmasked ? `Reveal round ${r.num}` : 'Waiting…'}
+            </button>
+          `}
+        </div>`).join('')}
+      ${allOpen ? `
+        <div class="tally">
+          <h3>Final tally — blind wins</h3>
+          ${Object.entries(R.tally).sort((a, b) => b[1] - a[1]).map(([arm, n]) => `
+            <div class="tallyrow"><b>${arm}</b>
+              <span class="bar" style="width:${(n / maxTally) * 220}px"></span>
+              <span class="n">${n} win${n === 1 ? '' : 's'} of ${R.rounds.length}</span>
+            </div>`).join('')}
+        </div>` : ''}
+      <p style="margin-top:20px"><button class="ghost" id="backbtn">← Back to judging</button></p>
+    </div>`;
+  main.querySelectorAll('.unmask').forEach(b => b.onclick = () => { unmasked = Number(b.dataset.round) + 1; render(); });
+  document.getElementById('backbtn').onclick = () => { mode = 'judge'; render(); };
+}
+
+function wireSyncScroll(main) {
+  const boxes = [...main.querySelectorAll('.shotbox')];
+  let lock = false;
+  boxes.forEach(b => b.addEventListener('scroll', () => {
+    if (!sync || lock) return;
+    lock = true;
+    const f = b.scrollTop / Math.max(1, b.scrollHeight - b.clientHeight);
+    boxes.forEach(o => { if (o !== b) o.scrollTop = f * (o.scrollHeight - o.clientHeight); });
+    requestAnimationFrame(() => lock = false);
+  }));
+}
+
+function pick(label) {
+  if (picks.includes(label)) return;
+  picks.push(label);
+  const t = S.tasks[cur];
+  if (picks.length === t.labels.length) {
+    saveVote([...picks]);
+  } else {
+    render();
+  }
+}
+
+function saveVote(ranking) {
+  const t = S.tasks[cur];
+  const note = document.getElementById('note') ? document.getElementById('note').value : (t.vote ? t.vote.note : '');
+  const votes = loadVotes();
+  votes[t.id] = { ranking, note: note || '', at: new Date().toISOString() };
+  persistVotes(votes);
+  picks = [];
+  load().then(() => {
+    if (ranking) {
+      toast(`Saved: ${ranking.join(' > ')} for task ${cur + 1}`);
+      const next = S.tasks.findIndex(x => !(x.vote && x.vote.ranking));
+      if (next !== -1) setTimeout(() => { cur = next; render(); }, 700);
+    }
+  });
+}
+
+function saveNote(note) {
+  const t = S.tasks[cur];
+  const votes = loadVotes();
+  votes[t.id] = { ...(votes[t.id] || {}), ranking: votes[t.id] ? votes[t.id].ranking || null : null, note };
+  persistVotes(votes);
+  S.tasks[cur].vote = votes[t.id];
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+  if (mode === 'reveal') {
+    if (e.key === 'Enter' && R && unmasked < R.rounds.length) { unmasked++; render(); }
+    return;
+  }
+  const t = S && S.tasks[cur];
+  if (!t) return;
+  if (e.key === 'ArrowRight') { cur = Math.min(cur + 1, S.tasks.length - 1); picks = []; render(); }
+  if (e.key === 'ArrowLeft') { cur = Math.max(cur - 1, 0); picks = []; render(); }
+  if (e.key === 'v') { view = view === 'desktop' ? 'mobile' : view === 'mobile' ? 'dark' : 'desktop'; render(); }
+  if (['1', '2', '3'].includes(e.key)) {
+    const label = t.labels[Number(e.key) - 1];
+    if (label) pick(label);
+  }
+});
+
+document.getElementById('revealbtn').onclick = enterReveal;
+document.getElementById('resetbtn').onclick = () => {
+  if (!confirm('Clear all rankings and notes saved in this browser?')) return;
+  localStorage.removeItem(STORE);
+  mode = 'judge'; cur = 0; picks = []; R = null; unmasked = 0;
+  load();
+  toast('Test reset');
+};
+load();
+</script>
+</body>
+</html>

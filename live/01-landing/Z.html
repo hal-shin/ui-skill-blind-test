@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Driftwatch — know it's down before your users do</title>
+<meta name="description" content="Driftwatch is uptime and incident monitoring for indie developers and small teams. Probes from 12 regions, alerts that respect you, public status pages. Free to start.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,400..900&family=Archivo:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f1f3e8;
+    --paper-deep:#e7ebd8;
+    --grid-fine:rgba(45,105,72,.10);
+    --grid-major:rgba(45,105,72,.20);
+    --ink:#16302c;
+    --ink-soft:#44604f;
+    --ink-faint:rgba(22,48,44,.36);
+    --rule:rgba(22,48,44,.85);
+    --pen:#c21f12;
+    --pen-deep:#9d1409;
+    --pen-contrast:#fff;
+    --pen-band:#f0604e;
+    --band:#16302c;
+    --band-2:#112622;
+    --band-text:#e9efe0;
+    --band-soft:#a9c4b2;
+    --trace-1:#1e6b45;
+    --trace-2:#0f5f5c;
+    --trace-3:#6e8424;
+    --ok:#1e6b45;
+    --warn:#a86a0a;
+    --plate:#eef1e1;
+    --plate-edge:rgba(22,48,44,.5);
+    --hole:rgba(0,0,0,.22);
+    --shadow:0 3px 14px rgba(22,48,44,.16);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#0b1410;
+      --paper-deep:#0e1a14;
+      --grid-fine:rgba(96,224,150,.075);
+      --grid-major:rgba(96,224,150,.15);
+      --ink:#d9e8dc;
+      --ink-soft:#93b09e;
+      --ink-faint:rgba(217,232,220,.35);
+      --rule:rgba(217,232,220,.75);
+      --pen:#ff5d49;
+      --pen-deep:#ff7a68;
+      --pen-contrast:#230d09;
+      --pen-band:#ff5d49;
+      --band:#060d09;
+      --band-2:#040a07;
+      --band-text:#dceade;
+      --band-soft:#8fac9b;
+      --trace-1:#45d986;
+      --trace-2:#2fc2ab;
+      --trace-3:#b8d45a;
+      --ok:#45d986;
+      --warn:#e0a02e;
+      --plate:#101b15;
+      --plate-edge:rgba(217,232,220,.4);
+      --hole:rgba(0,0,0,.5);
+      --shadow:0 3px 16px rgba(0,0,0,.5);
+    }
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  }
+  body{
+    font-family:"Archivo",system-ui,sans-serif;
+    color:var(--ink);
+    background-color:var(--paper);
+    background-image:
+      repeating-linear-gradient(to right, transparent 0 7px, var(--grid-fine) 7px 8px),
+      repeating-linear-gradient(to bottom, transparent 0 7px, var(--grid-fine) 7px 8px),
+      repeating-linear-gradient(to right, transparent 0 39px, var(--grid-major) 39px 40px),
+      repeating-linear-gradient(to bottom, transparent 0 39px, var(--grid-major) 39px 40px);
+    line-height:1.6;
+    font-size:16px;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--pen);color:#fff}
+  :focus-visible{outline:2px solid var(--pen);outline-offset:3px;border-radius:2px}
+  html{scrollbar-color:var(--ink-soft) var(--paper)}
+  ::-webkit-scrollbar{width:12px}
+  ::-webkit-scrollbar-track{background:var(--paper)}
+  ::-webkit-scrollbar-thumb{background:var(--ink-soft);border:3px solid var(--paper);border-radius:8px}
+
+  /* sprocket holes down the roll edges */
+  body::before, body::after{
+    content:"";position:fixed;top:0;bottom:0;width:26px;z-index:6;pointer-events:none;
+    background-image:radial-gradient(circle at 50% 50%, var(--hole) 0 3px, transparent 4.5px);
+    background-size:26px 44px;background-repeat:repeat-y;background-position:center top;
+  }
+  body::before{left:2px}
+  body::after{right:2px}
+  @media (max-width:1100px){ body::before, body::after{display:none} }
+
+  .skip{position:absolute;left:-999px;top:0;background:var(--pen);color:#fff;padding:.6em 1em;z-index:99;font-weight:600}
+  .skip:focus{left:8px;top:8px}
+
+  .wrap{max-width:1220px;margin:0 auto;padding:0 clamp(20px,5vw,56px);position:relative}
+
+  /* ————— display + text voices ————— */
+  h1,h2,h3,.display{
+    font-family:"Big Shoulders","Archivo",sans-serif;
+    font-optical-sizing:auto;
+    text-transform:uppercase;
+    line-height:.92;
+    letter-spacing:.005em;
+    font-weight:750;
+    text-wrap:balance;
+  }
+  .mono{font-family:"JetBrains Mono",monospace}
+
+  /* ————— rules that band the roll ————— */
+  section{position:relative}
+  .band-rule{border:none;border-top:2px solid var(--rule);margin:0}
+
+  /* margin tags in the roll's edge */
+  .rail-tag{
+    position:absolute;left:34px;top:64px;
+    writing-mode:vertical-rl;transform:rotate(180deg);
+    font-family:"JetBrains Mono",monospace;font-size:.68rem;letter-spacing:.14em;
+    color:var(--ink-faint);text-transform:uppercase;white-space:nowrap;
+  }
+  @media (max-width:1279px){.rail-tag{display:none}}
+
+  /* ————— nav ————— */
+  header.panel{
+    position:sticky;top:0;z-index:50;
+    background:var(--band);color:var(--band-text);
+    border-bottom:2px solid var(--rule);
+  }
+  .nav{display:flex;align-items:center;gap:1.6rem;padding:.8rem clamp(20px,5vw,56px);max-width:1220px;margin:0 auto}
+  .wordmark{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:inherit}
+  .wordmark svg{display:block}
+  .wordmark .wm{font-family:"Big Shoulders",sans-serif;font-weight:800;font-size:1.5rem;letter-spacing:.06em;text-transform:uppercase;line-height:1}
+  .nav-links{display:flex;gap:1.4rem;list-style:none;margin-left:.8rem}
+  .nav-links a{color:var(--band-soft);text-decoration:none;font-size:.95rem;font-weight:500;padding:.2em 0;border-bottom:2px solid transparent;transition:color .15s ease-out,border-color .15s ease-out}
+  .nav-links a:hover{color:var(--band-text);border-bottom-color:var(--pen)}
+  .nav-cta{margin-left:auto;display:flex;align-items:center;gap:1.1rem}
+  .signin{color:var(--band-soft);text-decoration:none;font-size:.95rem;font-weight:500}
+  .signin:hover{color:var(--band-text)}
+  .btn{
+    display:inline-block;text-decoration:none;font-weight:650;font-size:1rem;
+    padding:.72em 1.5em;border-radius:4px;border:2px solid transparent;
+    transition:transform .15s cubic-bezier(.2,.9,.3,1),box-shadow .15s ease-out,background .15s ease-out;
+    text-align:center;
+  }
+  .btn-pen{background:var(--pen);color:var(--pen-contrast);box-shadow:0 3px 10px rgba(157,20,9,.35)}
+  .btn-pen:hover{background:var(--pen-deep);transform:translateY(-2px);box-shadow:0 6px 16px rgba(157,20,9,.4)}
+  .btn-pen:active{transform:translateY(0)}
+  .btn-line{border-color:currentColor;color:inherit;background:transparent}
+  .btn-line:hover{transform:translateY(-2px)}
+  .btn-sm{padding:.5em 1.1em;font-size:.92rem}
+  .menu-toggle{display:none;position:relative}
+  @media (max-width:900px){
+    .nav-links,.signin{display:none}
+    .nav{gap:.8rem;padding-left:16px;padding-right:16px}
+    .wordmark .wm{font-size:1.3rem}
+    .nav .btn-sm{white-space:nowrap;font-size:.8rem;padding:.55em .8em}
+    .menu-toggle{display:block}
+    .nav-cta{gap:.7rem}
+    .menu-toggle summary{list-style:none;cursor:pointer;display:flex;align-items:center;padding:.45rem;border-radius:4px;border:1.5px solid var(--band-soft)}
+    .menu-toggle summary::-webkit-details-marker{display:none}
+    .menu-toggle[open] summary{background:var(--band-2)}
+    .menu-panel{
+      position:absolute;right:0;top:calc(100% + 10px);min-width:220px;
+      background:var(--band);border:2px solid var(--rule);border-radius:6px;
+      padding:.6rem;box-shadow:var(--shadow);display:flex;flex-direction:column;
+    }
+    .menu-panel a{color:var(--band-text);text-decoration:none;font-weight:500;padding:.6rem .8rem;border-radius:4px}
+    .menu-panel a:hover{background:var(--band-2)}
+    .menu-panel .sep{border-top:1px solid var(--band-soft);opacity:.4;margin:.4rem 0}
+  }
+
+  /* ————— hero ————— */
+  .hero{padding:clamp(3rem,7vw,5.5rem) 0 clamp(3rem,6vw,5rem)}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(2rem,4vw,4rem);align-items:center}
+  @media (max-width:980px){.hero-grid{grid-template-columns:1fr}}
+  .hero h1{font-size:clamp(3.1rem,7.2vw,5.9rem);margin-bottom:1.4rem}
+  .hero h1 .pen-word{color:var(--pen);position:relative;white-space:nowrap}
+  .hero h1 .pen-word svg{position:absolute;left:-2%;bottom:-.12em;width:104%;height:.28em;overflow:visible}
+  .hero p.lede{font-size:clamp(1.06rem,1.5vw,1.25rem);max-width:34em;color:var(--ink-soft);margin-bottom:2rem}
+  .hero p.lede strong{color:var(--ink);font-weight:600}
+  .cta-row{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+  .under-cta{font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--ink-soft);letter-spacing:.02em}
+
+  /* the recorder */
+  .recorder{
+    border:2px solid var(--rule);border-radius:8px;background:var(--paper);
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .rec-head{
+    display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;
+    padding:.55rem .9rem;border-bottom:2px solid var(--rule);
+    background:var(--band);color:var(--band-text);
+    font-family:"JetBrains Mono",monospace;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;
+  }
+  .rec-dot{width:9px;height:9px;border-radius:50%;background:var(--pen);flex:none;animation:recblink 2.2s steps(2,jump-none) infinite}
+  @keyframes recblink{50%{opacity:.25}}
+  .rec-head .spacer{margin-left:auto}
+  .rec-legend{display:flex;gap:.9rem;align-items:center;padding:.5rem .9rem 0;font-family:"JetBrains Mono",monospace;font-size:.7rem;letter-spacing:.04em;color:var(--ink-soft);flex-wrap:wrap}
+  .rec-legend .key{display:inline-flex;align-items:center;gap:.4rem}
+  .rec-legend .swatch{width:16px;height:3px;border-radius:2px;display:inline-block}
+  .rec-legend .demo{margin-left:auto;border:1px solid var(--ink-faint);border-radius:3px;padding:.1em .5em;color:var(--ink-faint)}
+  .chart-zone{position:relative;padding:.4rem .4rem .2rem}
+  .chart-zone svg{display:block;width:100%;height:auto}
+  .tickets{position:absolute;top:14px;right:14px;display:flex;flex-direction:column;gap:.45rem;align-items:flex-end;max-width:75%}
+  .ticket{
+    font-family:"JetBrains Mono",monospace;font-size:.68rem;letter-spacing:.03em;
+    background:var(--plate);border:1.5px solid var(--plate-edge);border-radius:3px;
+    padding:.32em .6em;color:var(--ink);box-shadow:var(--shadow);
+    transition:border-color .3s ease-out;
+  }
+  .ticket.alarm{border-color:var(--pen);color:var(--pen)}
+  .rec-foot{display:flex;justify-content:space-between;padding:.15rem .9rem .55rem;font-family:"JetBrains Mono",monospace;font-size:.66rem;color:var(--ink-faint);letter-spacing:.08em}
+
+  /* ————— calibration tape (stats) ————— */
+  .tape{border-top:2px solid var(--rule);border-bottom:2px solid var(--rule);background:var(--paper-deep);position:relative;overflow:hidden}
+  .tape::before{
+    content:"";position:absolute;inset:0 0 auto 0;height:8px;
+    background-image:repeating-linear-gradient(to right, var(--ink-faint) 0 1px, transparent 1px 12px);
+  }
+  .tape-line{
+    display:flex;flex-wrap:wrap;gap:.4rem 0;align-items:baseline;justify-content:space-between;
+    padding:1.7rem 0 1.4rem;font-family:"JetBrains Mono",monospace;
+  }
+  .tape-item{display:flex;align-items:baseline;gap:.6rem;padding:.35rem 1.2rem .35rem 0}
+  .tape-item + .tape-item{border-left:1px solid var(--ink-faint);padding-left:1.2rem}
+  .tape-item b{font-size:clamp(1.35rem,2.4vw,1.9rem);font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .tape-item span{font-size:.78rem;color:var(--ink-soft);letter-spacing:.04em;text-transform:uppercase}
+  @media (max-width:760px){
+    .tape-line{justify-content:flex-start}
+    .tape-item + .tape-item{border-left:none;padding-left:0}
+    .tape-item{width:50%;padding-right:0}
+  }
+
+  /* ————— feature channels ————— */
+  .features{padding:clamp(3.5rem,7vw,6rem) 0 clamp(2rem,4vw,3rem)}
+  .features > .wrap > h2{font-size:clamp(2.3rem,4.6vw,3.8rem);max-width:16em;margin-bottom:.6rem}
+  .features .sect-lede{color:var(--ink-soft);max-width:38em;font-size:1.08rem;margin-bottom:1rem}
+  .channel{
+    display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.6rem,4vw,4rem);
+    align-items:center;padding:clamp(2.4rem,4.5vw,3.6rem) 0;
+    border-top:1px solid var(--ink-faint);position:relative;
+  }
+  .channel:first-of-type{border-top:none}
+  .channel.flip .ch-visual{order:-1}
+  @media (max-width:900px){
+    .channel{grid-template-columns:1fr}
+    .channel.flip .ch-visual{order:2}
+  }
+  .channel h3{font-size:clamp(1.9rem,3.4vw,2.7rem);margin-bottom:.7rem}
+  .channel p{color:var(--ink-soft);max-width:32em}
+  .channel p strong{color:var(--ink);font-weight:600}
+  .ch-visual{min-width:0}
+  .plate{
+    background:var(--plate);border:1.5px solid var(--plate-edge);border-radius:6px;
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .plate-head{
+    display:flex;align-items:center;gap:.5rem;padding:.45rem .8rem;
+    border-bottom:1px solid var(--plate-edge);
+    font-family:"JetBrains Mono",monospace;font-size:.7rem;letter-spacing:.05em;color:var(--ink-soft);text-transform:uppercase;
+  }
+  .plate-body{padding:1rem .9rem}
+
+  /* ch1 terminal */
+  .term{font-family:"JetBrains Mono",monospace;font-size:.82rem;line-height:1.9;overflow-wrap:anywhere}
+  .term .ps{color:var(--pen);font-weight:700}
+  .term .cmd{color:var(--ink);font-weight:600}
+  .term .out{color:var(--ink-soft)}
+  .term .okc{color:var(--ok);font-weight:700}
+  .caret{display:inline-block;width:.55em;height:1.1em;background:var(--ink);vertical-align:text-bottom;animation:caret 1.1s steps(2,jump-none) infinite}
+  @keyframes caret{50%{opacity:0}}
+
+  /* ch2 regions */
+  .region-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin-bottom:.9rem}
+  @media (max-width:480px){.region-grid{grid-template-columns:repeat(3,1fr)}}
+  .region{
+    font-family:"JetBrains Mono",monospace;font-size:.72rem;letter-spacing:.08em;text-align:center;
+    border:1px solid var(--plate-edge);border-radius:3px;padding:.42em .2em;color:var(--ink);
+    display:flex;align-items:center;justify-content:center;gap:.45em;
+  }
+  .region i{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
+  .region.down{border-color:var(--pen);color:var(--pen);font-weight:700}
+  .region.down i{background:var(--pen);animation:recblink 1.4s steps(2,jump-none) infinite}
+  .verdict{font-family:"JetBrains Mono",monospace;font-size:.74rem;color:var(--ink-soft);letter-spacing:.03em}
+  .verdict b{color:var(--pen)}
+
+  /* ch3 alerts */
+  .stamp-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.9rem}
+  .stamp{
+    font-family:"JetBrains Mono",monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+    border:1.5px solid var(--ink);border-radius:3px;padding:.3em .7em;color:var(--ink);font-weight:700;
+  }
+  .stamp:nth-child(2){transform:rotate(-2deg)}
+  .stamp:nth-child(4){transform:rotate(1.5deg)}
+
+  /* ch4 status page */
+  .status-row{display:flex;align-items:center;gap:.7rem;padding:.55rem 0;border-top:1px solid var(--plate-edge)}
+  .status-row:first-child{border-top:none}
+  .status-name{font-weight:600;font-size:.9rem;min-width:7.5em}
+  .status-state{font-family:"JetBrains Mono",monospace;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ok);margin-left:auto;white-space:nowrap}
+  .status-state.warn{color:var(--warn)}
+  .upbars{flex:1;height:16px;min-width:60px;border-radius:2px;
+    background-image:repeating-linear-gradient(to right, var(--ok) 0 4px, transparent 4px 7px)}
+  .upbars.blip{background-image:
+    linear-gradient(to right, transparent 0 61%, var(--pen) 61% 62.5%, transparent 62.5%),
+    repeating-linear-gradient(to right, var(--ok) 0 4px, transparent 4px 7px)}
+  .upbars.blip2{background-image:
+    linear-gradient(to right, transparent 0 34%, var(--warn) 34% 35.5%, transparent 35.5%),
+    repeating-linear-gradient(to right, var(--ok) 0 4px, transparent 4px 7px)}
+
+  /* ————— operator log (testimonials) ————— */
+  .log{
+    padding:clamp(3.5rem,7vw,5.5rem) 0;
+    background:var(--paper-deep);
+    border-top:2px solid var(--rule);border-bottom:2px solid var(--rule);
+    background-image:repeating-linear-gradient(to bottom, transparent 0 43px, var(--grid-major) 43px 44px);
+  }
+  .log h2{font-size:clamp(2.3rem,4.6vw,3.8rem);margin-bottom:.5rem}
+  .log .sect-lede{color:var(--ink-soft);margin-bottom:2.5rem;font-size:1.05rem}
+  .entry{border-top:1px solid var(--ink-faint);padding:1.9rem 0;display:grid;grid-template-columns:15rem 1fr;gap:1.5rem}
+  @media (max-width:820px){.entry{grid-template-columns:1fr;gap:.6rem;padding:1.5rem 0}}
+  .entry-meta{font-family:"JetBrains Mono",monospace;font-size:.74rem;letter-spacing:.05em;color:var(--ink-soft);line-height:1.9}
+  .entry-meta .id{color:var(--pen);font-weight:700}
+  .entry-meta .who{color:var(--ink);font-weight:700;display:block}
+  .entry blockquote{font-size:clamp(1.15rem,2vw,1.45rem);line-height:1.45;font-weight:500;max-width:30em;text-wrap:pretty}
+  .entry blockquote em{font-style:italic}
+  .entry blockquote .money{color:var(--pen);font-weight:650}
+
+  /* ————— pricing ————— */
+  .pricing{padding:clamp(3.5rem,7vw,6rem) 0}
+  .pricing h2{font-size:clamp(2.3rem,4.6vw,3.8rem);margin-bottom:.5rem}
+  .pricing .sect-lede{color:var(--ink-soft);max-width:36em;margin-bottom:2.4rem;font-size:1.05rem}
+  .plans{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.2rem,3vw,2.4rem);align-items:stretch;max-width:900px}
+  @media (max-width:760px){.plans{grid-template-columns:1fr}}
+  .plan{border:2px solid var(--rule);border-radius:8px;background:var(--plate);box-shadow:var(--shadow);display:flex;flex-direction:column;position:relative}
+  .plan-head{padding:1.1rem 1.4rem .9rem;border-bottom:2px solid var(--rule);display:flex;align-items:baseline;gap:.8rem}
+  .plan-head .display{font-size:1.7rem}
+  .plan-price{margin-left:auto;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:1.25rem;font-variant-numeric:tabular-nums}
+  .plan-price small{font-size:.72rem;font-weight:400;color:var(--ink-soft)}
+  .plan ul{list-style:none;padding:1.1rem 1.4rem;display:grid;gap:.65rem;flex:1}
+  .plan li{display:flex;gap:.65rem;align-items:baseline;font-size:.97rem}
+  .plan li svg{flex:none;transform:translateY(2px)}
+  .plan-foot{padding:0 1.4rem 1.4rem}
+  .plan-foot .btn{width:100%}
+  .plan.pro{border-color:var(--pen)}
+  .plan.pro .plan-head{border-bottom-color:var(--pen)}
+  .plan-note{
+    position:absolute;top:-1.05rem;right:1rem;background:var(--pen);color:var(--pen-contrast);
+    font-family:"JetBrains Mono",monospace;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;
+    padding:.3em .7em;border-radius:3px;box-shadow:0 2px 8px rgba(157,20,9,.4);
+  }
+  .pricing-more{margin-top:1.8rem;font-size:1rem}
+  .pricing-more a{color:var(--pen);font-weight:650;text-decoration:none;border-bottom:2px solid var(--pen)}
+  .pricing-more a:hover{color:var(--pen-deep)}
+
+  /* ————— final band + footer ————— */
+  .final{
+    background:var(--band);color:var(--band-text);
+    border-top:2px solid var(--rule);
+    padding:clamp(4rem,8vw,6.5rem) 0;
+    background-image:repeating-linear-gradient(to bottom, transparent 0 39px, rgba(255,255,255,.045) 39px 40px);
+  }
+  .final h2{font-size:clamp(2.6rem,5.8vw,4.6rem);max-width:13em;margin-bottom:1rem}
+  .final h2 .pen-word{color:var(--pen-band)}
+  .final p{color:var(--band-soft);font-size:1.12rem;max-width:34em;margin-bottom:2rem}
+  footer{background:var(--band-2);color:var(--band-text);border-top:1px solid rgba(255,255,255,.12)}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:2rem;padding:3.2rem 0 2.2rem}
+  @media (max-width:820px){.foot-grid{grid-template-columns:1fr 1fr}}
+  @media (max-width:480px){.foot-grid{grid-template-columns:1fr}}
+  .foot-col .display{font-size:.95rem;letter-spacing:.14em;color:var(--band-soft);margin-bottom:1rem;font-weight:600}
+  .foot-col ul{list-style:none;display:grid;gap:.55rem}
+  .foot-col a{color:var(--band-text);text-decoration:none;font-size:.95rem;opacity:.9}
+  .foot-col a:hover{color:#fff;opacity:1;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--pen)}
+  .foot-brand p{color:var(--band-soft);font-size:.9rem;max-width:24em;margin-top:.9rem}
+  .socials{display:flex;gap:.9rem;margin-top:1.2rem}
+  .socials a{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1.5px solid var(--band-soft);border-radius:4px;color:var(--band-text);transition:border-color .15s ease-out,transform .15s ease-out}
+  .socials a:hover{border-color:var(--pen);transform:translateY(-2px)}
+  .socials svg{fill:currentColor}
+  .foot-base{
+    display:flex;gap:1rem;flex-wrap:wrap;justify-content:space-between;align-items:center;
+    border-top:1px solid rgba(255,255,255,.12);padding:1.2rem 0 1.6rem;
+    font-family:"JetBrains Mono",monospace;font-size:.72rem;color:var(--band-soft);letter-spacing:.04em;
+  }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="panel">
+  <nav class="nav" aria-label="Main">
+    <a class="wordmark" href="#top" aria-label="Driftwatch home">
+      <svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true">
+        <polyline points="1,15 9,15 12,15 15,3 18,19 21,11 24,15 33,15" fill="none" stroke="var(--pen)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="wm">Driftwatch</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#docs">Docs</a></li>
+      <li><a href="#changelog">Changelog</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a class="signin" href="#signin">Sign in</a>
+      <a class="btn btn-pen btn-sm" href="#pricing">Start monitoring free</a>
+      <details class="menu-toggle">
+        <summary aria-label="Open menu">
+          <svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true">
+            <path d="M1 2h18M1 8h18M1 14h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </summary>
+        <div class="menu-panel">
+          <a href="#features">Features</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#docs">Docs</a>
+          <a href="#changelog">Changelog</a>
+          <div class="sep"></div>
+          <a href="#signin">Sign in</a>
+        </div>
+      </details>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+
+  
+  <section class="hero" id="top">
+    <span class="rail-tag">REC · ROLL 2141 · 24-08 UTC</span>
+    <div class="wrap hero-grid">
+      <div>
+        <h1>
+          Down at 03:47.<br>
+          <span class="pen-word">You knew first.
+            <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M1,5 C20,3 40,7 60,4 S90,6 99,4" fill="none" stroke="var(--pen)" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </h1>
+        <p class="lede">Driftwatch probes your endpoints from up to <strong>12 regions</strong>, around the clock, and pages you the moment a check drifts, <strong>before the first customer email lands</strong>. No agents, no SDKs, no enterprise onboarding call.</p>
+        <div class="cta-row">
+          <a class="btn btn-pen" href="#pricing">Start monitoring free</a>
+          <a class="btn btn-line" href="#demo">Live demo</a>
+        </div>
+        <p class="under-cta">free plan: 5 checks · 1-minute intervals · setup ≈ 60 s</p>
+      </div>
+
+      <div class="recorder" id="demo">
+        <div class="rec-head">
+          <span class="rec-dot" aria-hidden="true"></span>
+          <span>Uptime recorder</span>
+          <span class="spacer"></span>
+          <span>api.yourapp.io</span>
+        </div>
+        <div class="rec-legend">
+          <span class="key"><i class="swatch" style="background:var(--trace-1)"></i>iad</span>
+          <span class="key"><i class="swatch" style="background:var(--trace-2)"></i>fra</span>
+          <span class="key"><i class="swatch" style="background:var(--trace-3)"></i>syd</span>
+          <span class="demo">demo feed · not live data</span>
+        </div>
+        <div class="chart-zone">
+          <svg id="chart" viewBox="0 0 800 400" role="img" aria-label="Live strip chart of response times from three probe regions; a Sydney timeout is flagged as one incident and one notification.">
+            <g id="chart-events"></g>
+            <polyline id="tr0" fill="none" stroke="var(--trace-1)" stroke-width="2" stroke-linejoin="round" opacity=".85"/>
+            <polyline id="tr1" fill="none" stroke="var(--trace-2)" stroke-width="2" stroke-linejoin="round" opacity=".8"/>
+            <polyline id="tr2" fill="none" stroke="var(--trace-3)" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle id="pen0" r="4" fill="var(--trace-1)"/>
+            <circle id="pen1" r="4" fill="var(--trace-2)"/>
+            <circle id="pen2" r="4.5" fill="var(--trace-3)"/>
+            <g font-family="'JetBrains Mono',monospace" font-size="11" fill="var(--ink-faint)">
+              <text x="8" y="88">1000 ms</text>
+              <text x="8" y="228">500 ms</text>
+              <text x="8" y="368">0 ms</text>
+            </g>
+          </svg>
+          <div class="tickets" aria-live="polite">
+            <div class="ticket" id="ticket-a">event #2141 · syd · timeout &gt; 10 000 ms</div>
+            <div class="ticket" id="ticket-b">grouped → 1 incident · 1 page · slack + sms</div>
+          </div>
+        </div>
+        <div class="rec-foot">
+          <span id="clock-a">03:45:00 z</span>
+          <span>paper speed 55 px/s</span>
+          <span id="clock-b">03:47:26 z</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="tape" aria-label="Driftwatch by the numbers">
+    <div class="wrap">
+      <div class="tape-line">
+        <div class="tape-item"><b>99.99%</b><span>of checks delivered on&nbsp;time</span></div>
+        <div class="tape-item"><b>12</b><span>probe regions</span></div>
+        <div class="tape-item"><b>4,200+</b><span>teams monitoring</span></div>
+        <div class="tape-item"><b>38M</b><span>checks per day</span></div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="features" id="features">
+    <span class="rail-tag">CH 1–4 · FEATURES</span>
+    <div class="wrap">
+      <h2>Built for the person who gets paged</h2>
+      <p class="sect-lede">Four channels on the same roll. Everything else (retries, TLS expiry checks, response assertions) is in the docs, not on a billboard.</p>
+
+      <article class="channel">
+        <div>
+          <h3>60-second setup</h3>
+          <p>Paste a URL, get your first check running <strong>before your coffee cools</strong>. No agents, no SDKs, nothing to deploy. Driftwatch probes from the outside, the same direction your users arrive from.</p>
+        </div>
+        <div class="ch-visual">
+          <div class="plate">
+            <div class="plate-head">
+              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l5 4-5 4M8 10h3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              terminal · first check
+            </div>
+            <div class="plate-body term">
+              <div><span class="ps">$</span> <span class="cmd">driftwatch add https://api.yourapp.io/health</span></div>
+              <div class="out">→ probing from iad, lhr, sin …</div>
+              <div class="out"><span class="okc">✓</span> 200 ok · 142 ms · check #1 is live</div>
+              <div class="out">&nbsp;&nbsp;next probe in 60 s · agents installed: 0</div>
+              <div><span class="ps">$</span> <span class="caret" aria-hidden="true"></span></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="channel flip">
+        <div>
+          <h3>Probes from 12 regions</h3>
+          <p>Every check runs from up to <strong>12 global regions</strong>, so you know at a glance whether it's down everywhere <strong>or just in Sydney</strong>. Geography is half of every incident; most tools guess at it.</p>
+        </div>
+        <div class="ch-visual">
+          <div class="plate">
+            <div class="plate-head">
+              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M1.4 6h9.2M6 1.4c-3.4 3-3.4 6.2 0 9.2 3.4-3 3.4-6.2 0-9.2z" stroke="currentColor" stroke-width="1.1" fill="none"/></svg>
+              probe matrix · 03:47:12 z
+            </div>
+            <div class="plate-body">
+              <div class="region-grid" role="list">
+                <span class="region" role="listitem"><i></i>iad</span>
+                <span class="region" role="listitem"><i></i>sfo</span>
+                <span class="region" role="listitem"><i></i>yyz</span>
+                <span class="region" role="listitem"><i></i>gru</span>
+                <span class="region" role="listitem"><i></i>lhr</span>
+                <span class="region" role="listitem"><i></i>fra</span>
+                <span class="region" role="listitem"><i></i>arn</span>
+                <span class="region" role="listitem"><i></i>jnb</span>
+                <span class="region" role="listitem"><i></i>blr</span>
+                <span class="region" role="listitem"><i></i>sin</span>
+                <span class="region" role="listitem"><i></i>hnd</span>
+                <span class="region down" role="listitem"><i></i>syd</span>
+              </div>
+              <p class="verdict">11 × 200 ok · 1 × timeout · verdict: <b>it's just Sydney</b></p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="channel">
+        <div>
+          <h3>Alerts that respect you</h3>
+          <p>Slack, SMS, email, webhooks: delivered where you actually look. Smart grouping means <strong>one incident is one notification, not forty</strong>. Your phone should announce an outage, not reenact it.</p>
+        </div>
+        <div class="ch-visual">
+          <div class="plate">
+            <div class="plate-head">
+              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5c-2 0-3.2 1.4-3.2 3.2 0 2.6-1 3.3-1.5 3.8h9.4c-.5-.5-1.5-1.2-1.5-3.8 0-1.8-1.2-3.2-3.2-3.2zM4.8 10a1.3 1.3 0 0 0 2.4 0" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              incident #2141 · grouping
+            </div>
+            <div class="plate-body">
+              <svg viewBox="0 0 420 120" style="display:block;width:100%;height:auto" role="img" aria-label="Forty-one failed checks braced together into a single notification.">
+                <g stroke="var(--ink-faint)" stroke-width="2" stroke-linecap="round">
+                  <path d="M14 46 l0 -26"/><path d="M32 40 l0 -14"/><path d="M50 44 l0 -22"/><path d="M68 38 l0 -12"/>
+                  <path d="M86 46 l0 -28"/><path d="M104 41 l0 -16"/><path d="M122 45 l0 -24"/><path d="M140 39 l0 -13"/>
+                  <path d="M158 46 l0 -27"/><path d="M176 42 l0 -17"/><path d="M194 44 l0 -21"/><path d="M212 38 l0 -11"/>
+                </g>
+                <text x="222" y="40" font-family="'JetBrains Mono',monospace" font-size="12" fill="var(--ink-soft)">× 41 failed checks</text>
+                <path d="M12 56 q0 10 10 10 h86 q10 0 10 10 q0 -10 10 -10 h86 q10 0 10 -10" fill="none" stroke="var(--pen)" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M118 78 l0 14 m-5 -6 l5 7 l5 -7" stroke="var(--pen)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="150" y="80" width="256" height="30" rx="3" fill="none" stroke="var(--pen)" stroke-width="2"/>
+                <text x="162" y="99" font-family="'JetBrains Mono',monospace" font-size="12.5" font-weight="700" fill="var(--pen)">1 incident → 1 notification</text>
+              </svg>
+              <div class="stamp-row" aria-label="Alert channels">
+                <span class="stamp">Slack</span>
+                <span class="stamp">SMS</span>
+                <span class="stamp">Email</span>
+                <span class="stamp">Webhook</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="channel flip">
+        <div>
+          <h3>Public status pages</h3>
+          <p>A hosted status page <strong>on your own domain</strong>, updated automatically the moment a check fails. Your customers hear it from you, not from each other, and not via your support inbox.</p>
+        </div>
+        <div class="ch-visual">
+          <div class="plate">
+            <div class="plate-head">
+              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1.5" width="10" height="9" rx="1.5" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M1 4.4h10" stroke="currentColor" stroke-width="1.1"/></svg>
+              status.yourapp.io · last 90 days
+            </div>
+            <div class="plate-body">
+              <div class="status-row">
+                <span class="status-name">API</span>
+                <div class="upbars blip" role="img" aria-label="90-day uptime history for API, one brief outage"></div>
+                <span class="status-state">operational</span>
+              </div>
+              <div class="status-row">
+                <span class="status-name">Dashboard</span>
+                <div class="upbars" role="img" aria-label="90-day uptime history for Dashboard, no outages"></div>
+                <span class="status-state">operational</span>
+              </div>
+              <div class="status-row">
+                <span class="status-name">Webhooks</span>
+                <div class="upbars blip2" role="img" aria-label="90-day uptime history for Webhooks, one degraded day"></div>
+                <span class="status-state warn">degraded · 12 min</span>
+              </div>
+              <div class="status-row">
+                <span class="status-name">Checkout</span>
+                <div class="upbars" role="img" aria-label="90-day uptime history for Checkout, no outages"></div>
+                <span class="status-state">operational</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  
+  <section class="log" aria-label="What customers say">
+    <span class="rail-tag">OPERATOR LOG · VERIFIED</span>
+    <div class="wrap">
+      <h2>The operator log</h2>
+      <p class="sect-lede">Entries from people who carry the pager. Reproduced as written.</p>
+
+      <article class="entry">
+        <div class="entry-meta">
+          <span class="id">LOG 031</span>
+          <span class="who">Maya Okafor</span>
+          CTO · Parcelcraft
+        </div>
+        <blockquote>&ldquo;Driftwatch paged me <em>4 minutes before</em> the first customer email came in. That's the whole product, and it's worth every cent.&rdquo;</blockquote>
+      </article>
+
+      <article class="entry">
+        <div class="entry-meta">
+          <span class="id">LOG 032</span>
+          <span class="who">Jonas Lindqvist</span>
+          Founder · Hearthside
+        </div>
+        <blockquote>&ldquo;We replaced a <span class="money">$340/month</span> enterprise tool with Driftwatch Pro and honestly got better alerting.&rdquo;</blockquote>
+      </article>
+
+      <article class="entry">
+        <div class="entry-meta">
+          <span class="id">LOG 033</span>
+          <span class="who">Priya Raman</span>
+          Platform lead · Copperline
+        </div>
+        <blockquote>&ldquo;The status page alone saved our support inbox during the big AWS wobble last spring.&rdquo;</blockquote>
+      </article>
+    </div>
+  </section>
+
+  
+  <section class="pricing" id="pricing">
+    <span class="rail-tag">RATES · NO SURPRISES</span>
+    <div class="wrap">
+      <h2>Two plans. No sales call.</h2>
+      <p class="sect-lede">Start free, stay free as long as you like. Upgrade when you want the fast pen.</p>
+      <div class="plans">
+        <div class="plan">
+          <div class="plan-head">
+            <span class="display">Free</span>
+            <span class="plan-price">$0</span>
+          </div>
+          <ul>
+            <li><svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M1.5 6.5l3.5 4L12.5 1.5" stroke="var(--ok)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>5 checks</li>
+            <li><svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M1.5 6.5l3.5 4L12.5 1.5" stroke="var(--ok)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>1-minute intervals</li>
+            <li><svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M1.5 6.5l3.5 4L12.5 1.5" stroke="var(--ok)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Community support</li>
+          </ul>
+          <div class="plan-foot"><a class="btn btn-line" href="#signin">Start monitoring free</a></div>
+        </div>
+        <div class="plan pro">
+          <span class="plan-note">the fast pen</span>
+          <div class="plan-head">
+            <span class="display">Pro</span>
+            <span class="plan-price">$9<small>/month</small></span>
+          </div>
+          <ul>
+            <li><svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M1.5 6.5l3.5 4L12.5 1.5" stroke="var(--pen)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited checks</li>
+            <li><svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M1.5 6.5l3.5 4L12.5 1.5" stroke="var(--pen)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>15-second intervals</li>
+            <li><svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M1.5 6.5l3.5 4L12.5 1.5" stroke="var(--pen)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>SMS alerts</li>
+            <li><svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M1.5 6.5l3.5 4L12.5 1.5" stroke="var(--pen)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Status pages</li>
+          </ul>
+          <div class="plan-foot"><a class="btn btn-pen" href="#signin">Go Pro</a></div>
+        </div>
+      </div>
+      <p class="pricing-more">Annual billing, team seats and the fine print live on the <a href="#full-pricing">full pricing page →</a></p>
+    </div>
+  </section>
+
+  
+  <section class="final">
+    <span class="rail-tag" style="color:rgba(255,255,255,.28)">END OF ROLL</span>
+    <div class="wrap">
+      <h2>The next outage <span class="pen-word">isn't on your calendar.</span></h2>
+      <p>Driftwatch will notice it anyway. Paste a URL, and your first check is recording in about a minute, from up to 12 regions, with a pager that only speaks when it matters.</p>
+      <div class="cta-row">
+        <a class="btn btn-pen" href="#signin">Start monitoring free</a>
+        <a class="btn btn-line" href="#demo">Live demo</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="docs">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-col foot-brand">
+        <a class="wordmark" href="#top" aria-label="Driftwatch home">
+          <svg width="30" height="20" viewBox="0 0 34 22" aria-hidden="true">
+            <polyline points="1,15 9,15 12,15 15,3 18,19 21,11 24,15 33,15" fill="none" stroke="var(--pen)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="wm" style="font-size:1.2rem">Driftwatch</span>
+        </a>
+        <p>Uptime and incident monitoring for people who'd rather hear it from a robot than from a customer.</p>
+        <div class="socials">
+          <a href="#github" aria-label="Driftwatch on GitHub">
+            <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          </a>
+          <a href="#x" aria-label="Driftwatch on X">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 6.8 15.2 0h-1.4L8.9 5.9 5 0H.5l6 8.7L.5 16h1.4l5.2-6.2L11.4 16H16L9.5 6.8zm-1.8 2.2-.6-.9L2.4 1h2.1l3.9 5.5.6.9 5 7.2h-2.1L7.7 9z"/></svg>
+          </a>
+          <a href="#rss" aria-label="Status feed RSS">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13a1.9 1.9 0 1 1 0 .01zM1 6.2v2.3c3.6 0 6.5 2.9 6.5 6.5h2.3c0-4.9-4-8.8-8.8-8.8zM1 1v2.3C7.5 3.3 12.7 8.5 12.7 15H15C15 7.3 8.7 1 1 1z"/></svg>
+          </a>
+          <a href="#mail" aria-label="Email Driftwatch">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h11A1.5 1.5 0 0 1 15 3.5v9A1.5 1.5 0 0 1 13.5 14h-11A1.5 1.5 0 0 1 1 12.5v-9zm1.9-.1 5.1 4 5.1-4H2.9zM14 4.8 8.6 9a1 1 0 0 1-1.2 0L2 4.8v7.7c0 .28.22.5.5.5h11a.5.5 0 0 0 .5-.5V4.8z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="foot-col">
+        <div class="display">Product</div>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#status-pages">Status pages</a></li>
+          <li><a href="#changelog" id="changelog">Changelog</a></li>
+          <li><a href="#integrations">Integrations</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <div class="display">Company</div>
+        <ul>
+          <li><a href="#docs-home">Docs</a></li>
+          <li><a href="#blog">Blog</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <div class="display">Legal</div>
+        <ul>
+          <li><a href="#privacy">Privacy</a></li>
+          <li><a href="#terms">Terms</a></li>
+          <li><a href="#security">Security</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© 2026 Driftwatch. All incidents reserved.</span>
+      <span>this page is monitored by driftwatch. obviously.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var svgNS = "http://www.w3.org/2000/svg";
+  var W = 800, H = 400, N = 170, STEP = W/(N-1);
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var traces = [
+    { base: 300, jitter: 3.2, arr: [], el: document.getElementById("tr0"), pen: document.getElementById("pen0") },
+    { base: 322, jitter: 4.0, arr: [], el: document.getElementById("tr1"), pen: document.getElementById("pen1") },
+    { base: 344, jitter: 4.6, arr: [], el: document.getElementById("tr2"), pen: document.getElementById("pen2") }
+  ];
+  var eventsG = document.getElementById("chart-events");
+  var ticketA = document.getElementById("ticket-a");
+  var ticketB = document.getElementById("ticket-b");
+
+  var t = 0;                 // global tick counter
+  var CYCLE = 220;           // ticks per incident cycle
+  var SPIKE_AT = 150, SPIKE_LEN = 22;
+  var events = [];           // {idx} vertical event marks scrolling with paper
+
+  function sample(tr, tick){
+    var v = tr.base + Math.sin(tick/17 + tr.base) * tr.jitter + (Math.random()-0.5) * tr.jitter * 2;
+    // trace 2 (syd) spikes during the incident window
+    if (tr === traces[2]){
+      var phase = tick % CYCLE;
+      if (phase >= SPIKE_AT && phase < SPIKE_AT + SPIKE_LEN){
+        var p = (phase - SPIKE_AT) / SPIKE_LEN;
+        var lift = Math.sin(Math.min(p*1.25,1) * Math.PI) * 250;
+        v -= lift; // up the chart = slower response
+      }
+    }
+    return Math.max(40, Math.min(H-20, v));
+  }
+
+  function draw(){
+    for (var i=0;i<traces.length;i++){
+      var tr = traces[i], pts = "";
+      for (var j=0;j<N;j++){ pts += (j*STEP).toFixed(1) + "," + tr.arr[j].toFixed(1) + " "; }
+      tr.el.setAttribute("points", pts);
+      tr.pen.setAttribute("cx", W);
+      tr.pen.setAttribute("cy", tr.arr[N-1].toFixed(1));
+    }
+    // event marks
+    while (eventsG.firstChild) eventsG.removeChild(eventsG.firstChild);
+    for (var k=0;k<events.length;k++){
+      var x = events[k].idx * STEP;
+      if (x < -4) continue;
+      var ln = document.createElementNS(svgNS, "line");
+      ln.setAttribute("x1", x); ln.setAttribute("x2", x);
+      ln.setAttribute("y1", 20); ln.setAttribute("y2", H-14);
+      ln.setAttribute("stroke", "var(--pen)");
+      ln.setAttribute("stroke-width", "1.6");
+      ln.setAttribute("stroke-dasharray", "5 5");
+      ln.setAttribute("opacity", "0.8");
+      eventsG.appendChild(ln);
+      var tx = document.createElementNS(svgNS, "text");
+      tx.setAttribute("x", x + 6); tx.setAttribute("y", 32);
+      tx.setAttribute("font-family", "'JetBrains Mono',monospace");
+      tx.setAttribute("font-size", "11");
+      tx.setAttribute("fill", "var(--pen)");
+      tx.textContent = "event";
+      eventsG.appendChild(tx);
+    }
+  }
+
+  function advance(){
+    t++;
+    for (var i=0;i<traces.length;i++){
+      var tr = traces[i];
+      tr.arr.push(sample(tr, t));
+      tr.arr.shift();
+    }
+    for (var k=events.length-1;k>=0;k--){
+      events[k].idx--;
+      if (events[k].idx < -6) events.splice(k,1);
+    }
+    var phase = t % CYCLE;
+    if (phase === SPIKE_AT) events.push({ idx: N-1 });
+    if (phase === SPIKE_AT + 2){ ticketA.classList.add("alarm"); ticketB.classList.remove("alarm");
+      ticketA.textContent = "event #2141 · syd · timeout > 10 000 ms"; }
+    if (phase === SPIKE_AT + 14){ ticketB.classList.add("alarm");
+      ticketB.textContent = "grouped → 1 incident · 1 page · slack + sms"; }
+    if (phase === (SPIKE_AT + SPIKE_LEN + 30) % CYCLE){
+      ticketA.classList.remove("alarm"); ticketB.classList.remove("alarm");
+      ticketA.textContent = "event #2141 · syd · recovered in 4 m 02 s";
+      ticketB.textContent = "status page updated automatically";
+    }
+  }
+
+  // prefill history so the chart is complete on first paint, incident included
+  (function prefill(){
+    t = CYCLE - 40; // history ends shortly after a spike: visible mid-roll
+    var start = t - N + 1;
+    for (var i=0;i<traces.length;i++) traces[i].arr = [];
+    for (var j=start;j<=t;j++){
+      for (var i2=0;i2<traces.length;i2++) traces[i2].arr.push(sample(traces[i2], j));
+      var ph = ((j % CYCLE) + CYCLE) % CYCLE;
+      if (ph === SPIKE_AT) events.push({ idx: j - start });
+    }
+    draw();
+  })();
+
+  // clocks
+  var clockA = document.getElementById("clock-a"), clockB = document.getElementById("clock-b");
+  var secs = 3*3600 + 45*60;
+  function fmt(s){ var h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60,x=s%60;
+    return (h<10?"0":"")+h+":"+(m<10?"0":"")+m+":"+(x<10?"0":"")+x+" z"; }
+
+  if (!reduced){
+    var running = true, iv = null;
+    function startLoop(){
+      if (iv) return;
+      iv = setInterval(function(){
+        advance(); draw();
+        secs++; clockB.textContent = fmt(secs + 146); clockA.textContent = fmt(secs);
+      }, 90);
+    }
+    function stopLoop(){ if (iv){ clearInterval(iv); iv = null; } }
+    var chartEl = document.getElementById("chart");
+    if ("IntersectionObserver" in window){
+      new IntersectionObserver(function(entries){
+        running = entries[0].isIntersecting;
+        if (running && !document.hidden) startLoop(); else stopLoop();
+      }, {threshold: 0.05}).observe(chartEl);
+    } else { startLoop(); }
+    document.addEventListener("visibilitychange", function(){
+      if (document.hidden) stopLoop(); else if (running) startLoop();
+    });
+  }
+
+  // close mobile menu after choosing a link
+  var menu = document.querySelector(".menu-toggle");
+  if (menu){
+    menu.querySelectorAll("a").forEach(function(a){
+      a.addEventListener("click", function(){ menu.removeAttribute("open"); });
+    });
+  }
+})();
+</script>
+</body>
+</html>

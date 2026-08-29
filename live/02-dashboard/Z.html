@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en" class="antialiased">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumenlog — Overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "Geist Mono", ui-monospace, monospace;
+  }
+</style>
+</head>
+<body class="bg-white font-sans text-zinc-950 dark:bg-zinc-950 dark:text-white">
+<div id="app" class="isolate">
+
+  
+  <aside class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-zinc-950/5 bg-zinc-50/80 lg:flex dark:border-white/10 dark:bg-zinc-900/40">
+    <div class="flex h-14 shrink-0 items-center px-5">
+      <a href="/" aria-label="Homepage" class="flex items-center gap-2">
+        <svg viewBox="0 0 16 16" class="size-4 shrink-0" aria-hidden="true">
+          <path d="M8 1.5 9.6 6.4 14.5 8 9.6 9.6 8 14.5 6.4 9.6 1.5 8 6.4 6.4Z" class="fill-amber-500 dark:fill-amber-400"/>
+        </svg>
+        <span class="text-sm font-semibold">Lumenlog</span>
+      </a>
+    </div>
+    <div class="px-3 pb-2">
+      <button type="button" class="flex w-full items-center gap-2.5 rounded-lg p-2 text-left ring-1 ring-zinc-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:ring-white/10">
+        <span class="flex size-6 shrink-0 items-center justify-center rounded-md bg-linear-to-br from-amber-400 to-orange-500 text-[0.6875rem] font-semibold text-white">A</span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-sm font-medium">Acme Web</span>
+        </span>
+        <svg viewBox="0 0 16 16" class="size-4 shrink-0 fill-zinc-400 dark:fill-zinc-500" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 10.22a.75.75 0 0 1 1.06 0L8 11.94l1.72-1.72a.75.75 0 1 1 1.06 1.06l-2.25 2.25a.75.75 0 0 1-1.06 0l-2.25-2.25a.75.75 0 0 1 0-1.06ZM10.78 5.78a.75.75 0 0 1-1.06 0L8 4.06 6.28 5.78a.75.75 0 0 1-1.06-1.06l2.25-2.25a.75.75 0 0 1 1.06 0l2.25 2.25a.75.75 0 0 1 0 1.06Z" clip-rule="evenodd"/></svg>
+      </button>
+    </div>
+    <nav class="flex min-h-0 flex-1 flex-col overflow-y-auto p-3">
+      <ul role="list" class="space-y-0.5">
+        <li>
+          <a href="#" aria-current="page" class="flex items-center gap-2.5 rounded-lg bg-zinc-950/5 px-2.5 py-1.5 text-sm text-zinc-950 dark:bg-white/10 dark:text-white">
+            <svg viewBox="0 0 16 16" class="size-4 shrink-0 fill-zinc-500 dark:fill-zinc-400" aria-hidden="true"><path d="M3.5 2A1.5 1.5 0 0 0 2 3.5v2A1.5 1.5 0 0 0 3.5 7h2A1.5 1.5 0 0 0 7 5.5v-2A1.5 1.5 0 0 0 5.5 2h-2ZM3.5 9A1.5 1.5 0 0 0 2 10.5v2A1.5 1.5 0 0 0 3.5 14h2A1.5 1.5 0 0 0 7 12.5v-2A1.5 1.5 0 0 0 5.5 9h-2ZM9 3.5A1.5 1.5 0 0 1 10.5 2h2A1.5 1.5 0 0 1 14 3.5v2A1.5 1.5 0 0 1 12.5 7h-2A1.5 1.5 0 0 1 9 5.5v-2ZM10.5 9A1.5 1.5 0 0 0 9 10.5v2a1.5 1.5 0 0 0 1.5 1.5h2a1.5 1.5 0 0 0 1.5-1.5v-2A1.5 1.5 0 0 0 12.5 9h-2Z"/></svg>
+            Overview
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-zinc-600 hover:bg-zinc-950/5 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white">
+            <svg viewBox="0 0 16 16" class="size-4 shrink-0 fill-zinc-400 dark:fill-zinc-500" aria-hidden="true"><path fill-rule="evenodd" d="M9.58 1.077a.75.75 0 0 1 .405.82L9.165 6h4.085a.75.75 0 0 1 .567 1.241l-6.5 7.5a.75.75 0 0 1-1.302-.638L6.835 10H2.75a.75.75 0 0 1-.567-1.241l6.5-7.5a.75.75 0 0 1 .897-.182Z" clip-rule="evenodd"/></svg>
+            Events
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-zinc-600 hover:bg-zinc-950/5 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white">
+            <svg viewBox="0 0 16 16" class="size-4 shrink-0 fill-zinc-400 dark:fill-zinc-500" aria-hidden="true"><path d="M14 2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2.172a2 2 0 0 0 .586 1.414l2.828 2.828A2 2 0 0 1 6 9.828v4.363a.5.5 0 0 0 .724.447l2.17-1.085A2 2 0 0 0 10 11.763V9.829a2 2 0 0 1 .586-1.414l2.828-2.828A2 2 0 0 0 14 4.172V2Z"/></svg>
+            Funnels
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-zinc-600 hover:bg-zinc-950/5 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white">
+            <svg viewBox="0 0 16 16" class="size-4 shrink-0 fill-zinc-400 dark:fill-zinc-500" aria-hidden="true"><path d="M8.5 4.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM10.9 12.006c.11.542-.348.994-.9.994H2c-.553 0-1.01-.452-.902-.994a5.002 5.002 0 0 1 9.803 0ZM14.002 12h-1.59a2.556 2.556 0 0 0-.04-.29 6.476 6.476 0 0 0-1.167-2.603 3.002 3.002 0 0 1 3.633 1.911c.18.522-.283.982-.836.982ZM12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>
+            Users
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-zinc-600 hover:bg-zinc-950/5 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white">
+            <svg viewBox="0 0 16 16" class="size-4 shrink-0 fill-zinc-400 dark:fill-zinc-500" aria-hidden="true"><path fill-rule="evenodd" d="M13.836 2.477a.75.75 0 0 1 .75.75v3.182a.75.75 0 0 1-.75.75h-3.182a.75.75 0 0 1 0-1.5h1.37l-.84-.841a4.5 4.5 0 0 0-7.08.932.75.75 0 0 1-1.3-.75 6 6 0 0 1 9.44-1.242l.842.84V3.227a.75.75 0 0 1 .75-.75Zm-.911 7.5A.75.75 0 0 1 13.199 11a6 6 0 0 1-9.44 1.241l-.84-.84v1.371a.75.75 0 0 1-1.5 0V9.591a.75.75 0 0 1 .75-.75H5.35a.75.75 0 0 1 0 1.5H3.98l.841.841a4.5 4.5 0 0 0 7.08-.932.75.75 0 0 1 1.025-.273Z" clip-rule="evenodd"/></svg>
+            Retention
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-zinc-600 hover:bg-zinc-950/5 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white">
+            <svg viewBox="0 0 16 16" class="size-4 shrink-0 fill-zinc-400 dark:fill-zinc-500" aria-hidden="true"><path fill-rule="evenodd" d="M6.455 1.45A.5.5 0 0 1 6.952 1h2.096a.5.5 0 0 1 .497.45l.186 1.858a4.996 4.996 0 0 1 1.466.848l1.703-.769a.5.5 0 0 1 .639.206l1.047 1.814a.5.5 0 0 1-.14.656l-1.517 1.09a5.026 5.026 0 0 1 0 1.694l1.516 1.09a.5.5 0 0 1 .141.656l-1.047 1.814a.5.5 0 0 1-.639.206l-1.703-.768c-.433.36-.928.649-1.466.847l-.186 1.858a.5.5 0 0 1-.497.45H6.952a.5.5 0 0 1-.497-.45l-.186-1.858a4.993 4.993 0 0 1-1.466-.848l-1.703.769a.5.5 0 0 1-.639-.206l-1.047-1.814a.5.5 0 0 1 .14-.656l1.517-1.09a5.033 5.033 0 0 1 0-1.694l-1.516-1.09a.5.5 0 0 1-.141-.656L2.46 3.593a.5.5 0 0 1 .639-.206l1.703.769c.433-.36.928-.65 1.466-.848l.186-1.858Zm-.177 7.567-.022-.037a2 2 0 0 1 3.466-1.997l.022.037a2 2 0 0 1-3.466 1.997Z" clip-rule="evenodd"/></svg>
+            Settings
+          </a>
+        </li>
+      </ul>
+      <div class="mt-auto border-t border-zinc-950/5 pt-3 dark:border-white/10">
+        <button type="button" class="flex w-full items-center gap-2.5 rounded-lg p-2 text-left hover:bg-zinc-950/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:hover:bg-white/5">
+          <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-[0.6875rem] font-semibold text-zinc-700 outline-1 -outline-offset-1 outline-black/5 dark:bg-zinc-700 dark:text-zinc-200 dark:outline-white/10">DW</span>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-sm font-medium">Dana Whitfield</span>
+            <span class="block truncate text-xs text-zinc-500 dark:text-zinc-400">dana@acme.com</span>
+          </span>
+          <svg viewBox="0 0 16 16" class="size-4 shrink-0 fill-zinc-400 dark:fill-zinc-500" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 10.22a.75.75 0 0 1 1.06 0L8 11.94l1.72-1.72a.75.75 0 1 1 1.06 1.06l-2.25 2.25a.75.75 0 0 1-1.06 0l-2.25-2.25a.75.75 0 0 1 0-1.06ZM10.78 5.78a.75.75 0 0 1-1.06 0L8 4.06 6.28 5.78a.75.75 0 0 1-1.06-1.06l2.25-2.25a.75.75 0 0 1 1.06 0l2.25 2.25a.75.75 0 0 1 0 1.06Z" clip-rule="evenodd"/></svg>
+        </button>
+      </div>
+    </nav>
+  </aside>
+
+  
+  <div id="mobile-menu" class="fixed inset-0 z-50 hidden lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
+    <div id="mobile-backdrop" class="absolute inset-0 bg-zinc-950/25 dark:bg-zinc-950/50"></div>
+    <div class="absolute inset-y-0 left-0 flex w-72 max-w-[calc(100%-3rem)] flex-col bg-white shadow-xl dark:bg-zinc-900 dark:shadow-none">
+      <div class="flex h-14 shrink-0 items-center justify-between pr-2 pl-5">
+        <a href="/" aria-label="Homepage" class="flex items-center gap-2">
+          <svg viewBox="0 0 16 16" class="size-4 shrink-0" aria-hidden="true"><path d="M8 1.5 9.6 6.4 14.5 8 9.6 9.6 8 14.5 6.4 9.6 1.5 8 6.4 6.4Z" class="fill-amber-500 dark:fill-amber-400"/></svg>
+          <span class="text-sm font-semibold">Lumenlog</span>
+        </a>
+        <button type="button" id="menu-close" class="relative rounded-lg p-2 text-zinc-500 hover:bg-zinc-950/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:text-zinc-400 dark:hover:bg-white/5" aria-label="Close menu">
+          <span class="pointer-fine:hidden absolute top-1/2 left-1/2 size-[max(100%,3rem)] -translate-1/2" aria-hidden="true"></span>
+          <svg viewBox="0 0 16 16" class="size-4 fill-current" aria-hidden="true"><path d="M5.28 4.22a.75.75 0 0 0-1.06 1.06L6.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06L8 9.06l2.72 2.72a.75.75 0 1 0 1.06-1.06L9.06 8l2.72-2.72a.75.75 0 0 0-1.06-1.06L8 6.94 5.28 4.22Z"/></svg>
+        </button>
+      </div>
+      <div class="px-3 pb-2">
+        <button type="button" class="flex w-full items-center gap-2.5 rounded-lg p-2 text-left ring-1 ring-zinc-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:ring-white/10">
+          <span class="flex size-6 shrink-0 items-center justify-center rounded-md bg-linear-to-br from-amber-400 to-orange-500 text-[0.6875rem] font-semibold text-white">A</span>
+          <span class="min-w-0 flex-1"><span class="block truncate text-base font-medium sm:text-sm">Acme Web</span></span>
+          <svg viewBox="0 0 16 16" class="size-4 shrink-0 fill-zinc-400 dark:fill-zinc-500" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 10.22a.75.75 0 0 1 1.06 0L8 11.94l1.72-1.72a.75.75 0 1 1 1.06 1.06l-2.25 2.25a.75.75 0 0 1-1.06 0l-2.25-2.25a.75.75 0 0 1 0-1.06ZM10.78 5.78a.75.75 0 0 1-1.06 0L8 4.06 6.28 5.78a.75.75 0 0 1-1.06-1.06l2.25-2.25a.75.75 0 0 1 1.06 0l2.25 2.25a.75.75 0 0 1 0 1.06Z" clip-rule="evenodd"/></svg>
+        </button>
+      </div>
+      <nav class="flex min-h-0 flex-1 flex-col overflow-y-auto p-3">
+        <ul role="list" class="space-y-0.5">
+          <li><a href="#" aria-current="page" class="block rounded-lg bg-zinc-950/5 px-2.5 py-2 text-base text-zinc-950 sm:text-sm dark:bg-white/10 dark:text-white">Overview</a></li>
+          <li><a href="#" class="block rounded-lg px-2.5 py-2 text-base text-zinc-600 hover:bg-zinc-950/5 hover:text-zinc-950 sm:text-sm dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white">Events</a></li>
+          <li><a href="#" class="block rounded-lg px-2.5 py-2 text-base text-zinc-600 hover:bg-zinc-950/5 hover:text-zinc-950 sm:text-sm dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white">Funnels</a></li>
+          <li><a href="#" class="block rounded-lg px-2.5 py-2 text-base text-zinc-600 hover:bg-zinc-950/5 hover:text-zinc-950 sm:text-sm dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white">Users</a></li>
+          <li><a href="#" class="block rounded-lg px-2.5 py-2 text-base text-zinc-600 hover:bg-zinc-950/5 hover:text-zinc-950 sm:text-sm dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white">Retention</a></li>
+          <li><a href="#" class="block rounded-lg px-2.5 py-2 text-base text-zinc-600 hover:bg-zinc-950/5 hover:text-zinc-950 sm:text-sm dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white">Settings</a></li>
+        </ul>
+        <div class="mt-auto border-t border-zinc-950/5 pt-3 dark:border-white/10">
+          <div class="flex items-center gap-2.5 p-2">
+            <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-[0.6875rem] font-semibold text-zinc-700 outline-1 -outline-offset-1 outline-black/5 dark:bg-zinc-700 dark:text-zinc-200 dark:outline-white/10">DW</span>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-base font-medium sm:text-sm">Dana Whitfield</span>
+              <span class="block truncate text-sm text-zinc-500 sm:text-xs dark:text-zinc-400">dana@acme.com</span>
+            </span>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </div>
+
+  
+  <div class="lg:pl-64">
+
+    
+    <header class="sticky top-0 z-30 border-b border-zinc-950/5 bg-white/90 backdrop-blur-sm dark:border-white/10 dark:bg-zinc-950/90">
+      <div class="flex h-14 items-center gap-3 px-4 sm:px-6 lg:px-8">
+        <button type="button" id="menu-open" class="relative -ml-2 rounded-lg p-2 text-zinc-500 hover:bg-zinc-950/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 lg:hidden dark:text-zinc-400 dark:hover:bg-white/5" aria-label="Open menu">
+          <span class="pointer-fine:hidden absolute top-1/2 left-1/2 size-[max(100%,3rem)] -translate-1/2" aria-hidden="true"></span>
+          <svg viewBox="0 0 16 16" class="size-4 fill-current" aria-hidden="true"><path fill-rule="evenodd" d="M2 3.75A.75.75 0 0 1 2.75 3h10.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 3.75ZM2 8a.75.75 0 0 1 .75-.75h10.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 8Zm0 4.25a.75.75 0 0 1 .75-.75h10.5a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd"/></svg>
+        </button>
+        <a href="/" aria-label="Homepage" class="flex items-center gap-2 lg:hidden">
+          <svg viewBox="0 0 16 16" class="size-4 shrink-0" aria-hidden="true"><path d="M8 1.5 9.6 6.4 14.5 8 9.6 9.6 8 14.5 6.4 9.6 1.5 8 6.4 6.4Z" class="fill-amber-500 dark:fill-amber-400"/></svg>
+          <span class="text-sm font-semibold">Lumenlog</span>
+        </a>
+        <div class="hidden min-w-0 flex-1 sm:block">
+          <div class="relative max-w-xs">
+            <svg viewBox="0 0 16 16" class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 fill-zinc-400 dark:fill-zinc-500" aria-hidden="true"><path fill-rule="evenodd" d="M9.965 11.026a5 5 0 1 1 1.06-1.06l2.755 2.754a.75.75 0 1 1-1.06 1.06l-2.755-2.754ZM10.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z" clip-rule="evenodd"/></svg>
+            <input type="search" name="search" aria-label="Search events, users, and pages" placeholder="Search…" class="w-full rounded-lg bg-transparent py-1.5 pr-3 pl-8 text-sm text-zinc-950 ring-1 ring-zinc-950/10 placeholder:text-zinc-400 focus:outline-2 focus:-outline-offset-1 focus:outline-blue-500 max-sm:text-base/6 dark:text-white dark:ring-white/10 dark:placeholder:text-zinc-500">
+          </div>
+        </div>
+        <div class="ml-auto flex items-center gap-1">
+          <button type="button" class="relative rounded-lg p-2 text-zinc-500 hover:bg-zinc-950/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:text-zinc-400 dark:hover:bg-white/5" aria-label="Notifications">
+            <span class="pointer-fine:hidden absolute top-1/2 left-1/2 size-[max(100%,3rem)] -translate-1/2" aria-hidden="true"></span>
+            <svg viewBox="0 0 16 16" class="size-4 fill-current" aria-hidden="true"><path fill-rule="evenodd" d="M12 5a4 4 0 0 0-8 0v2.379a1.5 1.5 0 0 1-.44 1.06L2.294 9.707a1 1 0 0 0-.293.707V11a1 1 0 0 0 1 1h2a3 3 0 1 0 6 0h2a1 1 0 0 0 1-1v-.586a1 1 0 0 0-.293-.707L12.44 8.44A1.5 1.5 0 0 1 12 7.38V5Zm-5.5 7a1.5 1.5 0 0 0 3 0h-3Z" clip-rule="evenodd"/></svg>
+            <span class="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-amber-500 ring-2 ring-white dark:ring-zinc-950" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="relative rounded-lg p-2 text-zinc-500 hover:bg-zinc-950/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:text-zinc-400 dark:hover:bg-white/5" aria-label="Help and documentation">
+            <span class="pointer-fine:hidden absolute top-1/2 left-1/2 size-[max(100%,3rem)] -translate-1/2" aria-hidden="true"></span>
+            <svg viewBox="0 0 16 16" class="size-4 fill-current" aria-hidden="true"><path fill-rule="evenodd" d="M15 8A7 7 0 1 1 1 8a7 7 0 0 1 14 0Zm-6 3.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM7.293 5.293a1 1 0 1 1 .99 1.667c-.459.134-1.033.566-1.033 1.29v.25a.75.75 0 1 0 1.5 0v-.115a2.5 2.5 0 1 0-2.518-4.153.75.75 0 1 0 1.061 1.06Z" clip-rule="evenodd"/></svg>
+          </button>
+          <button type="button" class="relative ml-1 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 lg:hidden" aria-label="Account menu for Dana Whitfield">
+            <span class="pointer-fine:hidden absolute top-1/2 left-1/2 size-[max(100%,3rem)] -translate-1/2" aria-hidden="true"></span>
+            <span class="flex size-7 items-center justify-center rounded-full bg-zinc-200 text-[0.6875rem] font-semibold text-zinc-700 outline-1 -outline-offset-1 outline-black/5 dark:bg-zinc-700 dark:text-zinc-200 dark:outline-white/10">DW</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="px-4 pt-6 pb-16 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-6xl">
+
+        
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-4">
+          <div class="min-w-0 flex-1 max-sm:basis-full">
+            <h1 class="text-2xl font-semibold tracking-tight text-balance">Overview</h1>
+            <p class="mt-0.5 text-base text-zinc-500 sm:text-sm dark:text-zinc-400">Acme Web · Jul 26 – Aug 24, 2026</p>
+          </div>
+          <div class="flex shrink-0 items-center gap-2">
+            <button type="button" class="flex items-center gap-1.5 rounded-lg py-1.5 pr-2 pl-2.5 text-sm font-medium text-zinc-700 ring-1 ring-zinc-950/10 hover:bg-zinc-950/2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:text-zinc-300 dark:ring-white/10 dark:hover:bg-white/5">
+              <svg viewBox="0 0 16 16" class="size-4 shrink-0 fill-zinc-400 dark:fill-zinc-500" aria-hidden="true"><path fill-rule="evenodd" d="M4 1.75a.75.75 0 0 1 1.5 0V3h5V1.75a.75.75 0 0 1 1.5 0V3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2V1.75ZM4.5 6a1 1 0 0 0-1 1v4.5a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-7Z" clip-rule="evenodd"/></svg>
+              Last 30 days
+              <svg viewBox="0 0 16 16" class="size-4 shrink-0 fill-zinc-400 dark:fill-zinc-500" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 10.22a.75.75 0 0 1 1.06 0L8 11.94l1.72-1.72a.75.75 0 1 1 1.06 1.06l-2.25 2.25a.75.75 0 0 1-1.06 0l-2.25-2.25a.75.75 0 0 1 0-1.06ZM10.78 5.78a.75.75 0 0 1-1.06 0L8 4.06 6.28 5.78a.75.75 0 0 1-1.06-1.06l2.25-2.25a.75.75 0 0 1 1.06 0l2.25 2.25a.75.75 0 0 1 0 1.06Z" clip-rule="evenodd"/></svg>
+            </button>
+            <button type="button" class="flex items-center gap-1.5 rounded-lg bg-zinc-900 py-1.5 pr-3 pl-2 text-sm font-medium text-white hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">
+              <svg viewBox="0 0 16 16" class="size-4 shrink-0 fill-current opacity-60" aria-hidden="true"><path d="M8.75 2.75a.75.75 0 0 0-1.5 0v5.69L5.03 6.22a.75.75 0 0 0-1.06 1.06l3.5 3.5a.75.75 0 0 0 1.06 0l3.5-3.5a.75.75 0 0 0-1.06-1.06L8.75 8.44V2.75Z"/><path d="M3.5 9.75a.75.75 0 0 0-1.5 0v1.5A2.75 2.75 0 0 0 4.75 14h6.5A2.75 2.75 0 0 0 14 11.25v-1.5a.75.75 0 0 0-1.5 0v1.5c0 .69-.56 1.25-1.25 1.25h-6.5c-.69 0-1.25-.56-1.25-1.25v-1.5Z"/></svg>
+              Export
+            </button>
+          </div>
+        </div>
+
+        
+        <div class="mt-8 @container">
+          <div class="grid grid-cols-2 @3xl:grid-cols-4">
+            <div class="border-zinc-950/10 pr-4 pb-4 @3xl:pr-6 @3xl:pb-0 dark:border-white/10">
+              <p class="truncate text-sm font-medium text-zinc-500 dark:text-zinc-400">Active users</p>
+              <p class="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">48,210</p>
+              <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400"><span class="font-medium text-emerald-700 dark:text-emerald-400">+12.4%</span> vs previous 30 days</p>
+            </div>
+            <div class="border-l border-zinc-950/10 pb-4 pl-4 @3xl:px-6 @3xl:pb-0 dark:border-white/10">
+              <p class="truncate text-sm font-medium text-zinc-500 dark:text-zinc-400">Events tracked</p>
+              <p class="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">1.24M</p>
+              <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400"><span class="font-medium text-emerald-700 dark:text-emerald-400">+3.1%</span> vs previous 30 days</p>
+            </div>
+            <div class="border-t border-zinc-950/10 pt-4 pr-4 @3xl:border-t-0 @3xl:border-l @3xl:px-6 @3xl:pt-0 dark:border-white/10">
+              <p class="truncate text-sm font-medium text-zinc-500 dark:text-zinc-400">Signup conversion</p>
+              <p class="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">3.8%</p>
+              <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400"><span class="font-medium text-rose-700 dark:text-rose-400">−0.4 pt</span> vs previous 30 days</p>
+            </div>
+            <div class="border-t border-l border-zinc-950/10 pt-4 pl-4 @3xl:border-t-0 @3xl:pt-0 @3xl:pl-6 dark:border-white/10">
+              <p class="truncate text-sm font-medium text-zinc-500 dark:text-zinc-400">Avg. session</p>
+              <p class="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">4m 12s</p>
+              <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400"><span class="font-medium text-emerald-700 dark:text-emerald-400">+18s</span> vs previous 30 days</p>
+            </div>
+          </div>
+        </div>
+
+        
+        <section class="mt-10 border-t border-zinc-950/5 pt-8 dark:border-white/10" aria-label="Events over the last 30 days">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 class="text-base font-semibold">Events — last 30 days</h2>
+            <p class="flex items-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400">
+              <span class="size-2 shrink-0 rounded-full bg-emerald-500 dark:bg-emerald-400" aria-hidden="true"></span>
+              Daily events
+            </p>
+          </div>
+          <div class="mt-6 grid grid-cols-[auto_1fr] gap-x-3">
+            
+            <div class="relative w-7 text-right text-xs text-zinc-400 tabular-nums dark:text-zinc-500" aria-hidden="true">
+              <span class="absolute top-[7.7%] right-0 -translate-y-1/2">60k</span>
+              <span class="absolute top-[30.8%] right-0 -translate-y-1/2">45k</span>
+              <span class="absolute top-[53.8%] right-0 -translate-y-1/2">30k</span>
+              <span class="absolute top-[76.9%] right-0 -translate-y-1/2">15k</span>
+              <span class="absolute right-0 bottom-0 translate-y-1/3">0</span>
+            </div>
+            
+            <div class="relative h-56 min-w-0 sm:h-64">
+              <div class="absolute inset-0" aria-hidden="true">
+                <div class="absolute inset-x-0 top-[7.7%] border-t border-zinc-950/5 dark:border-white/5"></div>
+                <div class="absolute inset-x-0 top-[30.8%] border-t border-zinc-950/5 dark:border-white/5"></div>
+                <div class="absolute inset-x-0 top-[53.8%] border-t border-zinc-950/5 dark:border-white/5"></div>
+                <div class="absolute inset-x-0 top-[76.9%] border-t border-zinc-950/5 dark:border-white/5"></div>
+                <div class="absolute inset-x-0 bottom-0 border-t border-zinc-950/15 dark:border-white/15"></div>
+              </div>
+              <svg viewBox="0 0 900 260" preserveAspectRatio="none" class="absolute inset-0 size-full" role="img" aria-label="Daily events line chart: weekday volumes between 45,000 and 52,000, weekend dips between 28,000 and 33,000, and a peak of 61,300 on August 17">
+                <defs>
+                  <linearGradient id="ev-fill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" class="[stop-color:var(--color-emerald-500)]" stop-opacity="0.18"/>
+                    <stop offset="1" class="[stop-color:var(--color-emerald-500)]" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0 140.8 L31.03 79.2 L62.07 72.8 L93.1 67.6 L124.14 70.8 L155.17 61.6 L186.21 134.4 L217.24 145.6 L248.28 56.8 L279.31 76.4 L310.34 69.2 L341.38 55.2 L372.41 64.4 L403.45 131.6 L434.48 138 L465.52 74.4 L496.55 60.4 L527.59 52 L558.62 71.6 L589.66 65.6 L620.69 128 L651.72 143.2 L682.76 14.8 L713.79 58.8 L744.83 75.6 L775.86 63.2 L806.9 53.6 L837.93 132.4 L868.97 144.4 L900 67.2 L900 260 L0 260 Z" fill="url(#ev-fill)"/>
+                <path d="M682.76 14.8 L682.76 260" class="stroke-zinc-950/15 dark:stroke-white/20" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" fill="none"/>
+                <path d="M0 140.8 L31.03 79.2 L62.07 72.8 L93.1 67.6 L124.14 70.8 L155.17 61.6 L186.21 134.4 L217.24 145.6 L248.28 56.8 L279.31 76.4 L310.34 69.2 L341.38 55.2 L372.41 64.4 L403.45 131.6 L434.48 138 L465.52 74.4 L496.55 60.4 L527.59 52 L558.62 71.6 L589.66 65.6 L620.69 128 L651.72 143.2 L682.76 14.8 L713.79 58.8 L744.83 75.6 L775.86 63.2 L806.9 53.6 L837.93 132.4 L868.97 144.4 L900 67.2" class="stroke-emerald-500 dark:stroke-emerald-400" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" fill="none"/>
+              </svg>
+              
+              <div class="absolute top-[5.7%] left-[75.9%] size-2.5 -translate-1/2 rounded-full bg-emerald-500 ring-2 ring-white dark:bg-emerald-400 dark:ring-zinc-950" aria-hidden="true"></div>
+              <div class="absolute top-[5.7%] left-[75.9%] -translate-x-[calc(100%+0.75rem)] -translate-y-1/3 rounded-lg bg-white px-3 py-2 whitespace-nowrap shadow-md ring-1 ring-black/5 dark:bg-zinc-900 dark:shadow-none dark:ring-white/10">
+                <p class="text-xs text-zinc-500 dark:text-zinc-400">Mon, Aug 17</p>
+                <p class="mt-0.5 text-sm font-semibold tabular-nums">61,300 <span class="font-normal text-zinc-500 dark:text-zinc-400">events</span></p>
+              </div>
+            </div>
+            
+            <div class="col-start-2 relative mt-2 h-4 text-xs text-zinc-400 tabular-nums dark:text-zinc-500" aria-hidden="true">
+              <span class="absolute left-[3.4%] -translate-x-1/2 max-sm:translate-x-0 whitespace-nowrap">Jul 27</span>
+              <span class="absolute left-[27.6%] -translate-x-1/2 whitespace-nowrap max-sm:hidden">Aug 3</span>
+              <span class="absolute left-[51.7%] -translate-x-1/2 whitespace-nowrap">Aug 10</span>
+              <span class="absolute left-[75.9%] -translate-x-1/2 whitespace-nowrap max-sm:hidden">Aug 17</span>
+              <span class="absolute left-full -translate-x-full whitespace-nowrap">Aug 24</span>
+            </div>
+          </div>
+        </section>
+
+        
+        <div class="mt-10 grid gap-10 border-t border-zinc-950/5 pt-8 lg:grid-cols-[5fr_2fr] lg:gap-8 dark:border-white/10">
+
+          
+          <section aria-label="Top events" class="min-w-0">
+            <div class="flex items-baseline justify-between gap-4">
+              <h2 class="text-base font-semibold">Top events</h2>
+              <a href="#" class="text-sm font-medium text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white">View all</a>
+            </div>
+            <div class="-mx-4 -my-2 mt-1 overflow-x-auto whitespace-nowrap sm:-mx-6 lg:-mx-8">
+              <div class="inline-block min-w-full px-4 py-2 align-middle sm:px-6 lg:px-8">
+                <table class="w-full">
+                  <thead>
+                    <tr class="border-b border-zinc-950/10 dark:border-white/10">
+                      <th scope="col" class="py-2.5 pr-4 text-left text-sm font-medium whitespace-nowrap text-zinc-500 dark:text-zinc-400">Event</th>
+                      <th scope="col" class="px-4 py-2.5 text-right text-sm font-medium whitespace-nowrap text-zinc-500 dark:text-zinc-400">Count</th>
+                      <th scope="col" class="px-4 py-2.5 text-right text-sm font-medium whitespace-nowrap text-zinc-500 dark:text-zinc-400">Unique users</th>
+                      <th scope="col" class="py-2.5 pl-4 text-right text-sm font-medium whitespace-nowrap text-zinc-500 dark:text-zinc-400">30-day trend</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-zinc-950/5 dark:divide-white/5">
+                    <tr>
+                      <td class="py-2.5 pr-4 font-mono text-[0.8125rem]/6">page_view</td>
+                      <td class="px-4 py-2.5 text-right text-sm tabular-nums">512,400</td>
+                      <td class="px-4 py-2.5 text-right text-sm text-zinc-500 tabular-nums dark:text-zinc-400">46,120</td>
+                      <td class="py-2.5 pl-4 text-right text-sm font-medium text-emerald-700 tabular-nums dark:text-emerald-400">+4%</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 pr-4 font-mono text-[0.8125rem]/6">session_start</td>
+                      <td class="px-4 py-2.5 text-right text-sm tabular-nums">214,800</td>
+                      <td class="px-4 py-2.5 text-right text-sm text-zinc-500 tabular-nums dark:text-zinc-400">48,210</td>
+                      <td class="py-2.5 pl-4 text-right text-sm font-medium text-emerald-700 tabular-nums dark:text-emerald-400">+12%</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 pr-4 font-mono text-[0.8125rem]/6">file_upload</td>
+                      <td class="px-4 py-2.5 text-right text-sm tabular-nums">98,340</td>
+                      <td class="px-4 py-2.5 text-right text-sm text-zinc-500 tabular-nums dark:text-zinc-400">11,904</td>
+                      <td class="py-2.5 pl-4 text-right text-sm font-medium text-emerald-700 tabular-nums dark:text-emerald-400">+22%</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 pr-4 font-mono text-[0.8125rem]/6">checkout_started</td>
+                      <td class="px-4 py-2.5 text-right text-sm tabular-nums">41,220</td>
+                      <td class="px-4 py-2.5 text-right text-sm text-zinc-500 tabular-nums dark:text-zinc-400">9,876</td>
+                      <td class="py-2.5 pl-4 text-right text-sm font-medium text-rose-700 tabular-nums dark:text-rose-400">−2%</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 pr-4 font-mono text-[0.8125rem]/6">checkout_completed</td>
+                      <td class="px-4 py-2.5 text-right text-sm tabular-nums">18,660</td>
+                      <td class="px-4 py-2.5 text-right text-sm text-zinc-500 tabular-nums dark:text-zinc-400">8,412</td>
+                      <td class="py-2.5 pl-4 text-right text-sm font-medium text-rose-700 tabular-nums dark:text-rose-400">−1%</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 pr-4 font-mono text-[0.8125rem]/6">invite_sent</td>
+                      <td class="px-4 py-2.5 text-right text-sm tabular-nums">12,304</td>
+                      <td class="px-4 py-2.5 text-right text-sm text-zinc-500 tabular-nums dark:text-zinc-400">3,210</td>
+                      <td class="py-2.5 pl-4 text-right text-sm font-medium text-emerald-700 tabular-nums dark:text-emerald-400">+31%</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 pr-4 font-mono text-[0.8125rem]/6">plan_upgraded</td>
+                      <td class="px-4 py-2.5 text-right text-sm tabular-nums">2,841</td>
+                      <td class="px-4 py-2.5 text-right text-sm text-zinc-500 tabular-nums dark:text-zinc-400">2,614</td>
+                      <td class="py-2.5 pl-4 text-right text-sm font-medium text-emerald-700 tabular-nums dark:text-emerald-400">+9%</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 pr-4 font-mono text-[0.8125rem]/6">api_key_created</td>
+                      <td class="px-4 py-2.5 text-right text-sm tabular-nums">1,922</td>
+                      <td class="px-4 py-2.5 text-right text-sm text-zinc-500 tabular-nums dark:text-zinc-400">1,745</td>
+                      <td class="py-2.5 pl-4 text-right text-sm font-medium text-emerald-700 tabular-nums dark:text-emerald-400">+6%</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          
+          <div class="min-w-0 lg:border-l lg:border-zinc-950/5 lg:pl-8 dark:lg:border-white/10">
+
+            
+            <section aria-label="Top pages">
+              <h2 class="text-base font-semibold">Top pages</h2>
+              <ul role="list" class="mt-4 space-y-4">
+                <li>
+                  <div class="flex items-baseline justify-between gap-3">
+                    <p class="min-w-0 truncate font-mono text-[0.8125rem]/6">/dashboard</p>
+                    <p class="shrink-0 text-sm text-zinc-500 tabular-nums dark:text-zinc-400">132k</p>
+                  </div>
+                  <div class="mt-1.5 h-1 rounded-full bg-zinc-950/5 dark:bg-white/10">
+                    <div class="h-1 w-full rounded-full bg-emerald-500/80 dark:bg-emerald-400/70"></div>
+                  </div>
+                </li>
+                <li>
+                  <div class="flex items-baseline justify-between gap-3">
+                    <p class="min-w-0 truncate font-mono text-[0.8125rem]/6">/editor</p>
+                    <p class="shrink-0 text-sm text-zinc-500 tabular-nums dark:text-zinc-400">98k</p>
+                  </div>
+                  <div class="mt-1.5 h-1 rounded-full bg-zinc-950/5 dark:bg-white/10">
+                    <div class="h-1 w-[74%] rounded-full bg-emerald-500/80 dark:bg-emerald-400/70"></div>
+                  </div>
+                </li>
+                <li>
+                  <div class="flex items-baseline justify-between gap-3">
+                    <p class="min-w-0 truncate font-mono text-[0.8125rem]/6">/pricing</p>
+                    <p class="shrink-0 text-sm text-zinc-500 tabular-nums dark:text-zinc-400">64k</p>
+                  </div>
+                  <div class="mt-1.5 h-1 rounded-full bg-zinc-950/5 dark:bg-white/10">
+                    <div class="h-1 w-[48%] rounded-full bg-emerald-500/80 dark:bg-emerald-400/70"></div>
+                  </div>
+                </li>
+                <li>
+                  <div class="flex items-baseline justify-between gap-3">
+                    <p class="min-w-0 truncate font-mono text-[0.8125rem]/6">/docs/getting-started</p>
+                    <p class="shrink-0 text-sm text-zinc-500 tabular-nums dark:text-zinc-400">41k</p>
+                  </div>
+                  <div class="mt-1.5 h-1 rounded-full bg-zinc-950/5 dark:bg-white/10">
+                    <div class="h-1 w-[31%] rounded-full bg-emerald-500/80 dark:bg-emerald-400/70"></div>
+                  </div>
+                </li>
+                <li>
+                  <div class="flex items-baseline justify-between gap-3">
+                    <p class="min-w-0 truncate font-mono text-[0.8125rem]/6">/settings</p>
+                    <p class="shrink-0 text-sm text-zinc-500 tabular-nums dark:text-zinc-400">22k</p>
+                  </div>
+                  <div class="mt-1.5 h-1 rounded-full bg-zinc-950/5 dark:bg-white/10">
+                    <div class="h-1 w-[17%] rounded-full bg-emerald-500/80 dark:bg-emerald-400/70"></div>
+                  </div>
+                </li>
+              </ul>
+            </section>
+
+            
+            <section aria-label="Happening now" class="mt-8 border-t border-zinc-950/5 pt-6 dark:border-white/10">
+              <div class="flex items-center gap-2">
+                <span class="relative flex size-2" aria-hidden="true">
+                  <span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:hidden"></span>
+                  <span class="relative inline-flex size-2 rounded-full bg-emerald-500 dark:bg-emerald-400"></span>
+                </span>
+                <h2 class="text-base font-semibold">Happening now</h2>
+              </div>
+              <ul role="list" class="mt-4 divide-y divide-zinc-950/5 dark:divide-white/5">
+                <li class="flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0">
+                  <div class="min-w-0">
+                    <p class="truncate font-mono text-[0.8125rem]/6">checkout_completed</p>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400">Berlin</p>
+                  </div>
+                  <p class="shrink-0 text-sm text-zinc-400 tabular-nums dark:text-zinc-500">12s ago</p>
+                </li>
+                <li class="flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0">
+                  <div class="min-w-0">
+                    <p class="truncate font-mono text-[0.8125rem]/6">file_upload</p>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400">Toronto</p>
+                  </div>
+                  <p class="shrink-0 text-sm text-zinc-400 tabular-nums dark:text-zinc-500">28s ago</p>
+                </li>
+                <li class="flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0">
+                  <div class="min-w-0">
+                    <p class="truncate font-mono text-[0.8125rem]/6">session_start</p>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400">São Paulo</p>
+                  </div>
+                  <p class="shrink-0 text-sm text-zinc-400 tabular-nums dark:text-zinc-500">45s ago</p>
+                </li>
+                <li class="flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0">
+                  <div class="min-w-0">
+                    <p class="truncate font-mono text-[0.8125rem]/6">invite_sent</p>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400">Amsterdam</p>
+                  </div>
+                  <p class="shrink-0 text-sm text-zinc-400 tabular-nums dark:text-zinc-500">1m ago</p>
+                </li>
+                <li class="flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0">
+                  <div class="min-w-0">
+                    <p class="truncate font-mono text-[0.8125rem]/6">page_view</p>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400">Seoul</p>
+                  </div>
+                  <p class="shrink-0 text-sm text-zinc-400 tabular-nums dark:text-zinc-500">2m ago</p>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var menu = document.getElementById('mobile-menu');
+    var openBtn = document.getElementById('menu-open');
+    var closeBtn = document.getElementById('menu-close');
+    var backdrop = document.getElementById('mobile-backdrop');
+    function setOpen(open) {
+      menu.classList.toggle('hidden', !open);
+      openBtn.setAttribute('aria-expanded', String(open));
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+    }
+    openBtn.addEventListener('click', function () { setOpen(true); });
+    closeBtn.addEventListener('click', function () { setOpen(false); });
+    backdrop.addEventListener('click', function () { setOpen(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !menu.classList.contains('hidden')) setOpen(false);
+    });
+  })();
+</script>
+</body>
+</html>

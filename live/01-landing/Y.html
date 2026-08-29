@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Driftwatch — Know it's down before your users do</title>
+  <meta name="description" content="Uptime and incident monitoring for indie developers and small teams. Probes from 12 regions, alerts that respect you, and public status pages." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, monospace;
+    }
+  </style>
+</head>
+<body class="bg-white font-sans text-neutral-950 dark:bg-neutral-950 dark:text-white">
+  <div class="isolate">
+
+    
+    <header class="sticky top-0 z-40 border-b border-neutral-950/5 bg-white/80 backdrop-blur-sm dark:border-white/10 dark:bg-neutral-950/80">
+      <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 lg:px-8" aria-label="Main">
+        <div class="flex items-center gap-x-10">
+          <a href="/" aria-label="Homepage" class="flex items-center gap-x-2.5">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6 shrink-0 stroke-emerald-600 dark:stroke-emerald-400" aria-hidden="true">
+              <path d="M2 12h4l2.5-7 4 14 2.5-7h2" />
+              <circle cx="20" cy="12" r="1.75" class="fill-emerald-600 stroke-none dark:fill-emerald-400" />
+            </svg>
+            <span class="text-[1.0625rem] font-semibold tracking-tight">Driftwatch</span>
+          </a>
+          <div class="flex items-center gap-x-8 max-lg:hidden">
+            <a href="#features" class="text-sm font-medium text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white">Features</a>
+            <a href="#pricing" class="text-sm font-medium text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white">Pricing</a>
+            <a href="#" class="text-sm font-medium text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white">Docs</a>
+            <a href="#" class="text-sm font-medium text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white">Changelog</a>
+          </div>
+        </div>
+        <div class="flex items-center gap-x-3 max-lg:hidden">
+          <a href="#" class="rounded-lg px-2.5 py-1.5 text-sm font-medium text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white">Sign in</a>
+          <a href="#pricing" class="rounded-lg bg-neutral-950/5 px-2.5 py-1.5 text-sm font-semibold hover:bg-neutral-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:bg-white/10 dark:hover:bg-white/15">Start free</a>
+        </div>
+        <button type="button" id="menu-button" class="relative -mr-2 rounded-lg p-2 text-neutral-600 hover:text-neutral-950 lg:hidden dark:text-neutral-400 dark:hover:text-white" aria-expanded="false" aria-controls="mobile-menu">
+          <span class="absolute top-1/2 left-1/2 size-[max(100%,3rem)] -translate-1/2 pointer-fine:hidden" aria-hidden="true"></span>
+          <span class="sr-only">Open main menu</span>
+          <svg id="menu-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="size-6" aria-hidden="true"><path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" /></svg>
+          <svg id="menu-icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="hidden size-6" aria-hidden="true"><path d="M6 18 18 6M6 6l12 12" /></svg>
+        </button>
+      </nav>
+      <div id="mobile-menu" class="hidden border-t border-neutral-950/5 px-6 py-4 lg:hidden dark:border-white/10">
+        <div class="flex flex-col gap-y-1">
+          <a href="#features" class="rounded-lg px-3 py-2 text-base font-medium text-neutral-700 hover:bg-neutral-950/5 dark:text-neutral-300 dark:hover:bg-white/5">Features</a>
+          <a href="#pricing" class="rounded-lg px-3 py-2 text-base font-medium text-neutral-700 hover:bg-neutral-950/5 dark:text-neutral-300 dark:hover:bg-white/5">Pricing</a>
+          <a href="#" class="rounded-lg px-3 py-2 text-base font-medium text-neutral-700 hover:bg-neutral-950/5 dark:text-neutral-300 dark:hover:bg-white/5">Docs</a>
+          <a href="#" class="rounded-lg px-3 py-2 text-base font-medium text-neutral-700 hover:bg-neutral-950/5 dark:text-neutral-300 dark:hover:bg-white/5">Changelog</a>
+          <a href="#" class="rounded-lg px-3 py-2 text-base font-medium text-neutral-700 hover:bg-neutral-950/5 dark:text-neutral-300 dark:hover:bg-white/5">Sign in</a>
+        </div>
+        <a href="#pricing" class="mt-4 block rounded-lg bg-neutral-950/5 px-3 py-2.5 text-center text-base font-semibold hover:bg-neutral-950/10 dark:bg-white/10 dark:hover:bg-white/15">Start free</a>
+      </div>
+    </header>
+
+    <main>
+      
+      <section class="relative overflow-hidden">
+        <svg class="absolute inset-0 -z-10 size-full stroke-neutral-950/5 [mask-image:radial-gradient(55rem_35rem_at_70%_0%,white,transparent)] dark:stroke-white/5" aria-hidden="true">
+          <defs>
+            <pattern id="hero-grid" width="72" height="72" patternUnits="userSpaceOnUse">
+              <path d="M.5 71.5V.5H71.5" fill="none" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#hero-grid)" />
+        </svg>
+        <div class="absolute -top-40 right-0 -z-10 size-[36rem] translate-x-1/3 rounded-full bg-emerald-500/10 blur-3xl dark:bg-emerald-500/5" aria-hidden="true"></div>
+        <div class="mx-auto max-w-6xl px-6 pt-16 pb-16 sm:pt-24 sm:pb-24 lg:px-8">
+          <div class="grid items-center gap-x-8 gap-y-16 lg:grid-cols-2">
+            <div>
+              <p class="font-mono text-sm/6 font-medium tracking-wide text-emerald-700 uppercase dark:text-emerald-400">Uptime &amp; incident monitoring</p>
+              <h1 class="mt-4 max-w-[20ch] text-5xl font-semibold tracking-tight text-balance sm:text-6xl">Know it's down before your users do.</h1>
+              <p class="mt-6 max-w-[48ch] text-lg text-pretty text-neutral-600 dark:text-neutral-400">Driftwatch probes your endpoints from 12 regions, pages you the moment something drifts, and keeps a public status page — so the first report of an outage never comes from a customer.</p>
+              <div class="mt-8 flex flex-wrap items-center gap-4">
+                <a href="#pricing" class="rounded-lg bg-emerald-600 px-3.5 py-2.5 text-base font-semibold text-white hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:py-2 sm:text-sm">Start monitoring free</a>
+                <a href="#" class="rounded-lg bg-neutral-950/5 px-3.5 py-2.5 text-base font-semibold hover:bg-neutral-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:py-2 sm:text-sm dark:bg-white/10 dark:hover:bg-white/15">Live demo</a>
+              </div>
+              <p class="mt-6 font-mono text-xs text-neutral-500 dark:text-neutral-500">$ no credit card · no agents · no SDKs</p>
+            </div>
+
+            
+            <div class="relative" aria-hidden="true">
+              <div class="rounded-2xl bg-white shadow-xl ring-1 ring-neutral-950/10 dark:bg-neutral-900 dark:shadow-none dark:ring-white/10">
+                <div class="flex items-center gap-x-2 border-b border-neutral-950/5 px-4 py-3 dark:border-white/5">
+                  <span class="size-2.5 rounded-full bg-neutral-950/10 dark:bg-white/10"></span>
+                  <span class="size-2.5 rounded-full bg-neutral-950/10 dark:bg-white/10"></span>
+                  <span class="size-2.5 rounded-full bg-neutral-950/10 dark:bg-white/10"></span>
+                  <span class="mx-auto rounded-md bg-neutral-950/5 px-3 py-1 font-mono text-xs text-neutral-500 dark:bg-white/5 dark:text-neutral-400">app.driftwatch.dev</span>
+                  <span class="size-2.5"></span>
+                </div>
+                <div class="p-4 sm:p-6">
+                  <div class="flex items-baseline justify-between gap-x-4">
+                    <p class="text-sm font-medium">Uptime — last 90 days</p>
+                    <p class="font-mono text-sm text-emerald-700 tabular-nums dark:text-emerald-400">99.98%</p>
+                  </div>
+                  <div class="mt-3 flex h-8 gap-[3px] [&>i]:h-full [&>i]:flex-1 [&>i]:rounded-full [&>i]:bg-emerald-500/90 [&>i[data-s=d]]:bg-red-400 [&>i[data-s=w]]:bg-amber-400">
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i data-s="w"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i data-s="d"></i><i data-s="d"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i data-s="w"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  </div>
+                  <div class="mt-5 divide-y divide-neutral-950/5 border-t border-neutral-950/5 dark:divide-white/5 dark:border-white/5">
+                    <div class="flex items-center gap-x-3 py-3">
+                      <span class="size-2 shrink-0 rounded-full bg-emerald-500"></span>
+                      <p class="min-w-0 truncate font-mono text-xs text-neutral-700 dark:text-neutral-300">api.parcelcraft.com</p>
+                      <svg viewBox="0 0 96 24" fill="none" class="ml-auto h-6 w-24 shrink-0 max-sm:hidden" preserveAspectRatio="none">
+                        <path d="M0 14 8 12l8 3 8-6 8 4 8-2 8 5 8-8 8 3 8-1 8 4 8-3 8 2" class="stroke-emerald-500/70" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <p class="w-14 text-right font-mono text-xs text-neutral-500 tabular-nums">62 ms</p>
+                      <p class="w-14 text-right font-mono text-xs text-emerald-700 tabular-nums dark:text-emerald-400">100%</p>
+                    </div>
+                    <div class="flex items-center gap-x-3 py-3">
+                      <span class="size-2 shrink-0 rounded-full bg-emerald-500"></span>
+                      <p class="min-w-0 truncate font-mono text-xs text-neutral-700 dark:text-neutral-300">checkout.hearthside.io</p>
+                      <svg viewBox="0 0 96 24" fill="none" class="ml-auto h-6 w-24 shrink-0 max-sm:hidden" preserveAspectRatio="none">
+                        <path d="M0 16 8 15l8 2 8-4 8 1 8-3 8 6 8-5 8 2 8-4 8 5 8-6 8 3" class="stroke-emerald-500/70" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <p class="w-14 text-right font-mono text-xs text-neutral-500 tabular-nums">184 ms</p>
+                      <p class="w-14 text-right font-mono text-xs text-emerald-700 tabular-nums dark:text-emerald-400">99.99%</p>
+                    </div>
+                    <div class="flex items-center gap-x-3 py-3">
+                      <span class="size-2 shrink-0 rounded-full bg-amber-400"></span>
+                      <p class="min-w-0 truncate font-mono text-xs text-neutral-700 dark:text-neutral-300">cdn.copperline.dev</p>
+                      <svg viewBox="0 0 96 24" fill="none" class="ml-auto h-6 w-24 shrink-0 max-sm:hidden" preserveAspectRatio="none">
+                        <path d="M0 12 8 13l8-2 8 4 8-1 8 2 8-3 8 1 8 6 8 1 8-2 8 3 8-1" class="stroke-amber-400/80" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <p class="w-14 text-right font-mono text-xs text-amber-600 tabular-nums dark:text-amber-400">741 ms</p>
+                      <p class="w-14 text-right font-mono text-xs text-neutral-500 tabular-nums">99.91%</p>
+                    </div>
+                  </div>
+                  <div class="mt-2 flex items-start gap-x-3 rounded-xl bg-neutral-950/[0.03] p-3 ring-1 ring-neutral-950/5 dark:bg-white/5 dark:ring-white/5">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="size-6 shrink-0 stroke-emerald-600 dark:stroke-emerald-400">
+                      <path d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+                    </svg>
+                    <div class="min-w-0">
+                      <p class="text-xs font-medium">Degraded latency on cdn.copperline.dev — Sydney only</p>
+                      <p class="mt-0.5 font-mono text-xs text-neutral-500">3 failing checks → 1 alert · Slack #ops · 09:41 UTC</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section class="border-y border-neutral-950/5 bg-neutral-950/[0.02] dark:border-white/10 dark:bg-white/[0.02]">
+        <div class="mx-auto max-w-6xl px-6 py-16 lg:px-8">
+          <div class="grid grid-cols-2 lg:grid-cols-4">
+            <div class="pr-6 pb-8 lg:pb-0">
+              <p class="text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">99.99%</p>
+              <p class="mt-2 text-base text-neutral-600 sm:text-sm dark:text-neutral-400">of checks delivered on time</p>
+            </div>
+            <div class="border-l border-neutral-950/10 pb-8 pl-6 lg:px-6 lg:pb-0 dark:border-white/10">
+              <p class="text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">12</p>
+              <p class="mt-2 text-base text-neutral-600 sm:text-sm dark:text-neutral-400">probe regions worldwide</p>
+            </div>
+            <div class="border-t border-neutral-950/10 pt-8 pr-6 lg:border-t-0 lg:border-l lg:px-6 lg:pt-0 dark:border-white/10">
+              <p class="text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">4,200+</p>
+              <p class="mt-2 text-base text-neutral-600 sm:text-sm dark:text-neutral-400">teams monitoring with us</p>
+            </div>
+            <div class="border-t border-l border-neutral-950/10 pt-8 pl-6 lg:border-t-0 lg:pt-0 dark:border-white/10">
+              <p class="text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">38M</p>
+              <p class="mt-2 text-base text-neutral-600 sm:text-sm dark:text-neutral-400">checks per day</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section id="features">
+        <div class="mx-auto max-w-6xl px-6 py-16 sm:py-24 lg:px-8">
+          <p class="font-mono text-sm/6 font-medium tracking-wide text-emerald-700 uppercase dark:text-emerald-400">Features</p>
+          <h2 class="mt-4 max-w-[35ch] text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Monitoring that gets out of your way.</h2>
+          <p class="mt-4 max-w-[48ch] text-lg text-pretty text-neutral-600 dark:text-neutral-400">Everything you need to know your services are up — and nothing you'd need a sales call to understand.</p>
+          <dl class="mt-12 grid gap-8 sm:mt-16 sm:grid-cols-2">
+            <div>
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="size-6 stroke-emerald-600 dark:stroke-emerald-400" aria-hidden="true">
+                <path d="m3.75 13.5 10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75Z" />
+              </svg>
+              <dt class="mt-4 font-semibold">60-second setup</dt>
+              <dd class="mt-2 max-w-[56ch] text-base/7 text-pretty text-neutral-600 sm:text-sm/6 dark:text-neutral-400">Paste a URL, get your first check running before your coffee cools. No agents, no SDKs — just an endpoint and a promise that we're watching it.</dd>
+            </div>
+            <div>
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="size-6 stroke-emerald-600 dark:stroke-emerald-400" aria-hidden="true">
+                <path d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418" />
+              </svg>
+              <dt class="mt-4 font-semibold">Probes from 12 regions</dt>
+              <dd class="mt-2 max-w-[56ch] text-base/7 text-pretty text-neutral-600 sm:text-sm/6 dark:text-neutral-400">Every check runs from up to 12 global regions, so you know if it's down everywhere or just in Sydney — before you start restarting things that aren't broken.</dd>
+            </div>
+            <div>
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="size-6 stroke-emerald-600 dark:stroke-emerald-400" aria-hidden="true">
+                <path d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0M3.124 7.5A8.969 8.969 0 0 1 5.292 3m13.416 0a8.969 8.969 0 0 1 2.168 4.5" />
+              </svg>
+              <dt class="mt-4 font-semibold">Alerts that respect you</dt>
+              <dd class="mt-2 max-w-[56ch] text-base/7 text-pretty text-neutral-600 sm:text-sm/6 dark:text-neutral-400">Slack, SMS, email, webhooks — wherever you actually look. Smart grouping means one incident is one notification, not forty.</dd>
+            </div>
+            <div>
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="size-6 stroke-emerald-600 dark:stroke-emerald-400" aria-hidden="true">
+                <path d="M9.348 14.652a3.75 3.75 0 0 1 0-5.304m5.304 0a3.75 3.75 0 0 1 0 5.304m-7.425 2.121a6.75 6.75 0 0 1 0-9.546m9.546 0a6.75 6.75 0 0 1 0 9.546M5.106 18.894c-3.808-3.807-3.808-9.98 0-13.788m13.788 0c3.808 3.807 3.808 9.98 0 13.788M12 12h.008v.008H12V12Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+              </svg>
+              <dt class="mt-4 font-semibold">Public status pages</dt>
+              <dd class="mt-2 max-w-[56ch] text-base/7 text-pretty text-neutral-600 sm:text-sm/6 dark:text-neutral-400">A hosted status page on your own domain, updated automatically the moment a check fails. Your support inbox will notice the difference.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      
+      <section class="border-t border-neutral-950/5 dark:border-white/10">
+        <div class="mx-auto max-w-6xl px-6 py-16 sm:py-24 lg:px-8">
+          <p class="font-mono text-sm/6 font-medium tracking-wide text-emerald-700 uppercase dark:text-emerald-400">From the trenches</p>
+          <h2 class="mt-4 max-w-[35ch] text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Trusted by teams who can't afford to guess.</h2>
+          <div class="mt-12 grid gap-8 sm:mt-16 lg:grid-cols-3">
+            <figure class="flex flex-col justify-between gap-y-8 rounded-2xl p-6 ring-1 ring-neutral-950/10 dark:bg-neutral-900 dark:ring-white/10">
+              <blockquote class="pl-2">
+                <p class="relative text-base/7 text-pretty text-neutral-700 before:absolute before:inline before:-translate-x-full before:content-['\201C'] after:inline after:content-['\201D'] sm:text-sm/6 dark:text-neutral-300">Driftwatch paged me 4 minutes before the first customer email came in. That's the whole product, and it's worth every cent.</p>
+              </blockquote>
+              <figcaption class="flex items-center gap-x-3">
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-emerald-600/10 dark:bg-emerald-400/10">
+                  <span class="font-mono text-sm font-medium text-emerald-700 dark:text-emerald-400">MO</span>
+                </span>
+                <div class="text-sm">
+                  <p class="font-semibold">Maya Okafor</p>
+                  <p class="text-neutral-600 dark:text-neutral-400">CTO at Parcelcraft</p>
+                </div>
+              </figcaption>
+            </figure>
+            <figure class="flex flex-col justify-between gap-y-8 rounded-2xl p-6 ring-1 ring-neutral-950/10 dark:bg-neutral-900 dark:ring-white/10">
+              <blockquote class="pl-2">
+                <p class="relative text-base/7 text-pretty text-neutral-700 before:absolute before:inline before:-translate-x-full before:content-['\201C'] after:inline after:content-['\201D'] sm:text-sm/6 dark:text-neutral-300">We replaced a $340/month enterprise tool with Driftwatch Pro and honestly got better alerting.</p>
+              </blockquote>
+              <figcaption class="flex items-center gap-x-3">
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-emerald-600/10 dark:bg-emerald-400/10">
+                  <span class="font-mono text-sm font-medium text-emerald-700 dark:text-emerald-400">JL</span>
+                </span>
+                <div class="text-sm">
+                  <p class="font-semibold">Jonas Lindqvist</p>
+                  <p class="text-neutral-600 dark:text-neutral-400">Founder of Hearthside</p>
+                </div>
+              </figcaption>
+            </figure>
+            <figure class="flex flex-col justify-between gap-y-8 rounded-2xl p-6 ring-1 ring-neutral-950/10 dark:bg-neutral-900 dark:ring-white/10">
+              <blockquote class="pl-2">
+                <p class="relative text-base/7 text-pretty text-neutral-700 before:absolute before:inline before:-translate-x-full before:content-['\201C'] after:inline after:content-['\201D'] sm:text-sm/6 dark:text-neutral-300">The status page alone saved our support inbox during the big AWS wobble last spring.</p>
+              </blockquote>
+              <figcaption class="flex items-center gap-x-3">
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-emerald-600/10 dark:bg-emerald-400/10">
+                  <span class="font-mono text-sm font-medium text-emerald-700 dark:text-emerald-400">PR</span>
+                </span>
+                <div class="text-sm">
+                  <p class="font-semibold">Priya Raman</p>
+                  <p class="text-neutral-600 dark:text-neutral-400">Platform lead at Copperline</p>
+                </div>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      
+      <section id="pricing" class="border-t border-neutral-950/5 bg-neutral-950/[0.02] dark:border-white/10 dark:bg-white/[0.02]">
+        <div class="mx-auto max-w-6xl px-6 py-16 sm:py-24 lg:px-8">
+          <p class="font-mono text-sm/6 font-medium tracking-wide text-emerald-700 uppercase dark:text-emerald-400">Pricing</p>
+          <h2 class="mt-4 max-w-[35ch] text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Start free. Upgrade when you outgrow it.</h2>
+          <p class="mt-4 max-w-[48ch] text-lg text-pretty text-neutral-600 dark:text-neutral-400">No trial clock, no surprise invoices, no "contact sales" button hiding the price.</p>
+          <div class="mt-12 grid max-w-3xl gap-8 sm:mt-16 sm:grid-cols-2">
+            <div class="flex flex-col justify-between rounded-2xl bg-white p-6 ring-1 ring-neutral-950/10 sm:p-8 dark:bg-neutral-900 dark:ring-white/10">
+              <div>
+                <p class="font-semibold">Free</p>
+                <p class="mt-4 flex items-baseline gap-x-1">
+                  <span class="text-4xl font-semibold tracking-tight tabular-nums">$0</span>
+                  <span class="text-sm text-neutral-600 dark:text-neutral-400">forever</span>
+                </p>
+                <p class="mt-4 text-base text-pretty text-neutral-600 sm:text-sm dark:text-neutral-400">Everything you need to stop refreshing your own site.</p>
+                <ul role="list" class="mt-6 flex flex-col gap-y-3 text-base text-neutral-600 sm:text-sm dark:text-neutral-400">
+                  <li class="flex gap-x-3">
+                    <svg viewBox="0 0 16 16" class="size-4 h-lh shrink-0 fill-emerald-600 dark:fill-emerald-400" aria-hidden="true"><path fill-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" clip-rule="evenodd" /></svg>
+                    5 checks
+                  </li>
+                  <li class="flex gap-x-3">
+                    <svg viewBox="0 0 16 16" class="size-4 h-lh shrink-0 fill-emerald-600 dark:fill-emerald-400" aria-hidden="true"><path fill-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" clip-rule="evenodd" /></svg>
+                    1-minute check intervals
+                  </li>
+                  <li class="flex gap-x-3">
+                    <svg viewBox="0 0 16 16" class="size-4 h-lh shrink-0 fill-emerald-600 dark:fill-emerald-400" aria-hidden="true"><path fill-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" clip-rule="evenodd" /></svg>
+                    Community support
+                  </li>
+                </ul>
+              </div>
+              <div class="mt-8">
+                <a href="#" class="block rounded-lg bg-neutral-950/5 px-3.5 py-2.5 text-center text-base font-semibold hover:bg-neutral-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:py-2 sm:text-sm dark:bg-white/10 dark:hover:bg-white/15">Start for free</a>
+              </div>
+            </div>
+            <div class="flex flex-col justify-between rounded-2xl bg-white p-6 ring-1 ring-neutral-950/10 sm:p-8 dark:bg-neutral-900 dark:ring-white/10">
+              <div>
+                <div class="flex items-center justify-between gap-x-4">
+                  <p class="font-semibold">Pro</p>
+                  <p class="font-mono text-xs font-medium tracking-wide text-emerald-700 uppercase dark:text-emerald-400">Recommended</p>
+                </div>
+                <p class="mt-4 flex items-baseline gap-x-1">
+                  <span class="text-4xl font-semibold tracking-tight tabular-nums">$9</span>
+                  <span class="text-sm text-neutral-600 dark:text-neutral-400">/month</span>
+                </p>
+                <p class="mt-4 text-base text-pretty text-neutral-600 sm:text-sm dark:text-neutral-400">For teams whose pager needs to mean something.</p>
+                <ul role="list" class="mt-6 flex flex-col gap-y-3 text-base text-neutral-600 sm:text-sm dark:text-neutral-400">
+                  <li class="flex gap-x-3">
+                    <svg viewBox="0 0 16 16" class="size-4 h-lh shrink-0 fill-emerald-600 dark:fill-emerald-400" aria-hidden="true"><path fill-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" clip-rule="evenodd" /></svg>
+                    Unlimited checks
+                  </li>
+                  <li class="flex gap-x-3">
+                    <svg viewBox="0 0 16 16" class="size-4 h-lh shrink-0 fill-emerald-600 dark:fill-emerald-400" aria-hidden="true"><path fill-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" clip-rule="evenodd" /></svg>
+                    15-second intervals
+                  </li>
+                  <li class="flex gap-x-3">
+                    <svg viewBox="0 0 16 16" class="size-4 h-lh shrink-0 fill-emerald-600 dark:fill-emerald-400" aria-hidden="true"><path fill-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" clip-rule="evenodd" /></svg>
+                    SMS alerts
+                  </li>
+                  <li class="flex gap-x-3">
+                    <svg viewBox="0 0 16 16" class="size-4 h-lh shrink-0 fill-emerald-600 dark:fill-emerald-400" aria-hidden="true"><path fill-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" clip-rule="evenodd" /></svg>
+                    Public status pages
+                  </li>
+                </ul>
+              </div>
+              <div class="mt-8">
+                <a href="#" class="block rounded-lg bg-emerald-600 px-3.5 py-2.5 text-center text-base font-semibold text-white hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:py-2 sm:text-sm">Start monitoring free</a>
+              </div>
+            </div>
+          </div>
+          <p class="mt-8 text-base text-neutral-600 sm:text-sm dark:text-neutral-400">
+            Need SSO, longer retention, or more regions?
+            <a href="#" class="font-semibold text-emerald-700 hover:text-emerald-600 dark:text-emerald-400 dark:hover:text-emerald-300">See full pricing <span aria-hidden="true">→</span></a>
+          </p>
+        </div>
+      </section>
+
+      
+      <section class="border-t border-neutral-950/5 dark:border-white/10">
+        <div class="mx-auto max-w-6xl px-6 py-16 text-center sm:py-24 lg:px-8">
+          <h2 class="mx-auto max-w-[35ch] text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Your next outage is already scheduled.</h2>
+          <p class="mx-auto mt-4 max-w-[48ch] text-lg text-pretty text-neutral-600 dark:text-neutral-400">Be the first to know about it. Paste a URL and your first check is running in the next 60 seconds.</p>
+          <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
+            <a href="#pricing" class="rounded-lg bg-emerald-600 px-3.5 py-2.5 text-base font-semibold text-white hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:py-2 sm:text-sm">Start monitoring free</a>
+            <a href="#" class="rounded-lg bg-neutral-950/5 px-3.5 py-2.5 text-base font-semibold hover:bg-neutral-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:py-2 sm:text-sm dark:bg-white/10 dark:hover:bg-white/15">Live demo</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    
+    <footer class="border-t border-neutral-950/5 dark:border-white/10">
+      <div class="mx-auto max-w-6xl px-6 pt-16 pb-8 lg:px-8">
+        <div class="grid gap-8 md:grid-cols-[2fr_1fr_1fr_1fr]">
+          <div>
+            <a href="/" aria-label="Homepage" class="inline-flex items-center gap-x-2.5">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6 shrink-0 stroke-emerald-600 dark:stroke-emerald-400" aria-hidden="true">
+                <path d="M2 12h4l2.5-7 4 14 2.5-7h2" />
+                <circle cx="20" cy="12" r="1.75" class="fill-emerald-600 stroke-none dark:fill-emerald-400" />
+              </svg>
+              <span class="text-[1.0625rem] font-semibold tracking-tight">Driftwatch</span>
+            </a>
+            <p class="mt-4 max-w-[40ch] text-base text-pretty text-neutral-600 sm:text-sm dark:text-neutral-400">Uptime and incident monitoring for teams who'd rather hear it from a robot than a customer.</p>
+            <div class="mt-6 flex gap-x-5">
+              <a href="#" class="text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white">
+                <span class="sr-only">GitHub</span>
+                <svg viewBox="0 0 24 24" fill="currentColor" class="size-5" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" clip-rule="evenodd" /></svg>
+              </a>
+              <a href="#" class="text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white">
+                <span class="sr-only">X</span>
+                <svg viewBox="0 0 24 24" fill="currentColor" class="size-5" aria-hidden="true"><path d="M13.6823 10.6218 20.2391 3h-1.5539l-5.6934 6.618L8.4451 3H3.2002l6.8765 10.007L3.2002 21h1.554l6.0124-6.9889L15.5686 21h5.2449l-7.1314-10.3782Zm-2.1282 2.4739-.6967-.9966-5.5435-7.9294h2.3868l4.4735 6.3989.6967.9966 5.8149 8.3175h-2.3868l-4.7449-6.787Z" /></svg>
+              </a>
+              <a href="#" class="text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white">
+                <span class="sr-only">RSS feed</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true"><path d="M12.75 19.5v-.75a7.5 7.5 0 0 0-7.5-7.5h-.75m0-6.75h.75c8.284 0 15 6.716 15 15v.75m-18-3.75h.008v.008H3v-.008Z" /></svg>
+              </a>
+            </div>
+          </div>
+          <div>
+            <p class="text-sm font-semibold">Product</p>
+            <ul role="list" class="mt-4 flex flex-col gap-y-3">
+              <li><a href="#features" class="text-base text-neutral-600 hover:text-neutral-950 sm:text-sm dark:text-neutral-400 dark:hover:text-white">Features</a></li>
+              <li><a href="#pricing" class="text-base text-neutral-600 hover:text-neutral-950 sm:text-sm dark:text-neutral-400 dark:hover:text-white">Pricing</a></li>
+              <li><a href="#" class="text-base text-neutral-600 hover:text-neutral-950 sm:text-sm dark:text-neutral-400 dark:hover:text-white">Docs</a></li>
+              <li><a href="#" class="text-base text-neutral-600 hover:text-neutral-950 sm:text-sm dark:text-neutral-400 dark:hover:text-white">Changelog</a></li>
+              <li><a href="#" class="text-base text-neutral-600 hover:text-neutral-950 sm:text-sm dark:text-neutral-400 dark:hover:text-white">Status</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-sm font-semibold">Company</p>
+            <ul role="list" class="mt-4 flex flex-col gap-y-3">
+              <li><a href="#" class="text-base text-neutral-600 hover:text-neutral-950 sm:text-sm dark:text-neutral-400 dark:hover:text-white">About</a></li>
+              <li><a href="#" class="text-base text-neutral-600 hover:text-neutral-950 sm:text-sm dark:text-neutral-400 dark:hover:text-white">Blog</a></li>
+              <li><a href="#" class="text-base text-neutral-600 hover:text-neutral-950 sm:text-sm dark:text-neutral-400 dark:hover:text-white">Careers</a></li>
+              <li><a href="#" class="text-base text-neutral-600 hover:text-neutral-950 sm:text-sm dark:text-neutral-400 dark:hover:text-white">Contact</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-sm font-semibold">Legal</p>
+            <ul role="list" class="mt-4 flex flex-col gap-y-3">
+              <li><a href="#" class="text-base text-neutral-600 hover:text-neutral-950 sm:text-sm dark:text-neutral-400 dark:hover:text-white">Privacy</a></li>
+              <li><a href="#" class="text-base text-neutral-600 hover:text-neutral-950 sm:text-sm dark:text-neutral-400 dark:hover:text-white">Terms</a></li>
+              <li><a href="#" class="text-base text-neutral-600 hover:text-neutral-950 sm:text-sm dark:text-neutral-400 dark:hover:text-white">Security</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="mt-16 border-t border-neutral-950/5 pt-8 text-sm text-neutral-500 dark:border-white/10">© 2026 Driftwatch, Inc. All systems operational.</p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const menuButton = document.getElementById('menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const iconOpen = document.getElementById('menu-icon-open');
+    const iconClose = document.getElementById('menu-icon-close');
+    menuButton.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.toggle('hidden');
+      iconOpen.classList.toggle('hidden', !isHidden);
+      iconClose.classList.toggle('hidden', isHidden);
+      menuButton.setAttribute('aria-expanded', String(!isHidden));
+    });
+    mobileMenu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        iconOpen.classList.remove('hidden');
+        iconClose.classList.add('hidden');
+        menuButton.setAttribute('aria-expanded', 'false');
+      });
+    });
+  </script>
+</body>
+</html>

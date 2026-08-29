@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en" class="antialiased scheme-light dark:scheme-dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Settings · Relay</title>
+    <meta name="description" content="Manage your Relay account, notifications, and security." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+        --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
+      }
+    </style>
+  </head>
+  <body class="bg-white font-sans text-zinc-950 dark:bg-zinc-950 dark:text-white">
+    <div class="isolate min-h-dvh">
+      
+      <header class="border-b border-zinc-950/10 dark:border-white/10">
+        <div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <a href="#" class="flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:focus-visible:outline-emerald-500">
+            <span class="grid size-7 shrink-0 place-items-center rounded-lg bg-emerald-600 text-sm font-semibold text-white dark:bg-emerald-500 dark:text-emerald-950" aria-hidden="true">R</span>
+            <span class="text-base font-semibold sm:text-sm/6">Relay</span>
+          </a>
+          <div class="flex items-center gap-4">
+            <button
+              type="button"
+              class="hidden items-center gap-3 rounded-full bg-zinc-950/2.5 py-1.5 pr-1.5 pl-3.5 text-sm text-zinc-500 inset-ring inset-ring-zinc-950/5 hover:bg-zinc-950/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:flex dark:bg-white/5 dark:text-zinc-400 dark:inset-ring-white/10 dark:hover:bg-white/10 dark:focus-visible:outline-emerald-500"
+            >
+              <span>Search</span>
+              <kbd class="rounded-full bg-white px-2 font-mono text-zinc-500 shadow-xs inset-ring inset-ring-zinc-950/10 dark:bg-white/10 dark:text-zinc-400 dark:shadow-none dark:inset-ring-white/10">⌘K</kbd>
+            </button>
+            <button
+              type="button"
+              aria-label="Your profile"
+              class="grid size-8 shrink-0 place-items-center rounded-full bg-linear-to-br from-emerald-400 to-teal-600 text-xs font-semibold text-white outline-1 -outline-offset-1 outline-zinc-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:outline-white/10 dark:focus-visible:outline-emerald-500"
+            >
+              SR
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+        <h1 class="text-2xl font-semibold tracking-tight">Settings</h1>
+        <p class="mt-1 max-w-[56ch] text-base text-pretty text-zinc-500 sm:text-sm/6 dark:text-zinc-400">
+          Manage your account, notifications, and security across the Acme workspace.
+        </p>
+
+        
+        <nav aria-label="Settings sections" class="-mx-4 mt-6 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:hidden">
+          <ul role="list" class="flex gap-2">
+            <li>
+              <a href="#profile" aria-current="page" class="flex shrink-0 rounded-full bg-zinc-950/5 px-3.5 py-1.5 text-base font-medium whitespace-nowrap text-zinc-950 sm:text-sm/6 dark:bg-white/10 dark:text-white">Profile</a>
+            </li>
+            <li>
+              <a href="#notifications" class="flex shrink-0 rounded-full px-3.5 py-1.5 text-base font-medium whitespace-nowrap text-zinc-500 hover:bg-zinc-950/2.5 hover:text-zinc-950 sm:text-sm/6 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white">Notifications</a>
+            </li>
+            <li>
+              <a href="#security" class="flex shrink-0 rounded-full px-3.5 py-1.5 text-base font-medium whitespace-nowrap text-zinc-500 hover:bg-zinc-950/2.5 hover:text-zinc-950 sm:text-sm/6 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white">Security</a>
+            </li>
+            <li>
+              <a href="#billing" class="flex shrink-0 rounded-full px-3.5 py-1.5 text-base font-medium whitespace-nowrap text-zinc-500 hover:bg-zinc-950/2.5 hover:text-zinc-950 sm:text-sm/6 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white">Billing</a>
+            </li>
+            <li>
+              <a href="#integrations" class="flex shrink-0 rounded-full px-3.5 py-1.5 text-base font-medium whitespace-nowrap text-zinc-500 hover:bg-zinc-950/2.5 hover:text-zinc-950 sm:text-sm/6 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white">Integrations</a>
+            </li>
+            <li>
+              <a href="#danger" class="flex shrink-0 rounded-full px-3.5 py-1.5 text-base font-medium whitespace-nowrap text-zinc-500 hover:bg-zinc-950/2.5 hover:text-zinc-950 sm:text-sm/6 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white">Danger zone</a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="mt-8 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-x-16">
+          
+          <nav aria-label="Settings sections" class="hidden lg:block">
+            <ul role="list" class="sticky top-10 flex flex-col gap-1">
+              <li>
+                <a href="#profile" aria-current="page" class="flex rounded-md bg-zinc-950/5 px-3 py-1.5 text-sm/6 font-medium text-zinc-950 dark:bg-white/10 dark:text-white">Profile</a>
+              </li>
+              <li>
+                <a href="#notifications" class="flex rounded-md px-3 py-1.5 text-sm/6 font-medium text-zinc-500 hover:bg-zinc-950/2.5 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white">Notifications</a>
+              </li>
+              <li>
+                <a href="#security" class="flex rounded-md px-3 py-1.5 text-sm/6 font-medium text-zinc-500 hover:bg-zinc-950/2.5 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white">Security</a>
+              </li>
+              <li>
+                <a href="#billing" class="flex rounded-md px-3 py-1.5 text-sm/6 font-medium text-zinc-500 hover:bg-zinc-950/2.5 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white">Billing</a>
+              </li>
+              <li>
+                <a href="#integrations" class="flex rounded-md px-3 py-1.5 text-sm/6 font-medium text-zinc-500 hover:bg-zinc-950/2.5 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white">Integrations</a>
+              </li>
+              <li>
+                <a href="#danger" class="flex rounded-md px-3 py-1.5 text-sm/6 font-medium text-zinc-500 hover:bg-zinc-950/2.5 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white">Danger zone</a>
+              </li>
+            </ul>
+          </nav>
+
+          <div class="mt-8 min-w-0 divide-y divide-zinc-950/5 lg:mt-0 dark:divide-white/10">
+            
+            <section id="profile" aria-labelledby="profile-heading" class="py-10 first:pt-0 sm:py-12">
+              <div class="md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:gap-x-10">
+                <div>
+                  <h2 id="profile-heading" class="text-base/7 font-semibold">Profile</h2>
+                  <p class="mt-1 max-w-[48ch] text-base text-pretty text-zinc-500 sm:text-sm/6 dark:text-zinc-400">
+                    How you appear to your teammates across Relay.
+                  </p>
+                </div>
+                <form class="mt-6 flex max-w-xl flex-col gap-6 md:mt-0">
+                  <div class="flex items-center gap-4">
+                    <div class="grid size-16 shrink-0 place-items-center rounded-full bg-linear-to-br from-emerald-400 to-teal-600 text-lg font-semibold text-white outline-1 -outline-offset-1 outline-zinc-950/10 dark:outline-white/10" aria-hidden="true">
+                      SR
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        class="rounded-md bg-white px-2.5 py-1.5 text-base font-medium text-zinc-950 shadow-xs inset-ring inset-ring-zinc-950/10 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:px-2 sm:py-1 sm:text-sm dark:bg-white/10 dark:text-white dark:shadow-none dark:inset-ring-white/5 dark:hover:bg-white/15 dark:focus-visible:outline-emerald-500"
+                      >
+                        Change avatar
+                      </button>
+                      <button
+                        type="button"
+                        class="rounded-md px-2.5 py-1.5 text-base font-medium text-zinc-500 hover:bg-zinc-950/5 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:px-2 sm:py-1 sm:text-sm dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white dark:focus-visible:outline-emerald-500"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div>
+                      <label for="display-name" class="block text-base font-medium sm:text-sm/6">Display name</label>
+                      <input
+                        id="display-name"
+                        name="display-name"
+                        type="text"
+                        value="Sam Reyes"
+                        autocomplete="name"
+                        class="mt-2 block w-full rounded-md bg-white px-3 py-2 text-base text-zinc-950 outline-1 -outline-offset-1 outline-zinc-950/10 placeholder:text-zinc-400 focus:outline-2 focus:-outline-offset-1 focus:outline-emerald-600 sm:py-1.5 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-zinc-500 dark:focus:outline-emerald-500"
+                      />
+                    </div>
+                    <div>
+                      <label for="username" class="block text-base font-medium sm:text-sm/6">Username</label>
+                      <div class="mt-2 flex rounded-md bg-white outline-1 -outline-offset-1 outline-zinc-950/10 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-emerald-600 dark:bg-white/5 dark:outline-white/10 dark:focus-within:outline-emerald-500">
+                        <div class="flex items-center pl-3 text-base text-zinc-500 select-none sm:text-sm/6 dark:text-zinc-400" aria-hidden="true">@</div>
+                        <input
+                          id="username"
+                          name="username"
+                          type="text"
+                          value="samreyes"
+                          autocomplete="username"
+                          class="block w-full grow bg-transparent py-2 pr-3 pl-1 text-base text-zinc-950 placeholder:text-zinc-400 focus:outline-hidden sm:py-1.5 sm:text-sm/6 dark:text-white dark:placeholder:text-zinc-500"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="email" class="block text-base font-medium sm:text-sm/6">Email</label>
+                    <div class="relative mt-2">
+                      <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        value="sam@relay.chat"
+                        autocomplete="email"
+                        class="block w-full rounded-md bg-white py-2 pr-28 pl-3 text-base text-zinc-950 outline-1 -outline-offset-1 outline-zinc-950/10 placeholder:text-zinc-400 focus:outline-2 focus:-outline-offset-1 focus:outline-emerald-600 sm:py-1.5 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-zinc-500 dark:focus:outline-emerald-500"
+                      />
+                      <div class="absolute inset-y-0 right-2 flex items-center">
+                        <span class="inline-flex items-center gap-1 rounded-full bg-emerald-600/10 py-0.5 pr-2 pl-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400">
+                          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" class="size-4 shrink-0">
+                            <path
+                              fill-rule="evenodd"
+                              clip-rule="evenodd"
+                              d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14Zm3.844-8.791a.75.75 0 0 0-1.188-.918l-3.7 4.79-1.649-1.833a.75.75 0 1 0-1.114 1.004l2.25 2.5a.75.75 0 0 0 1.15-.043l4.25-5.5Z"
+                              class="fill-emerald-600 dark:fill-emerald-400"
+                            />
+                          </svg>
+                          Verified
+                        </span>
+                      </div>
+                    </div>
+                    <p class="mt-2 text-base text-zinc-500 sm:text-sm/6 dark:text-zinc-400">Used for sign-in and account notices.</p>
+                  </div>
+
+                  <div>
+                    <label for="bio" class="block text-base font-medium sm:text-sm/6">Bio</label>
+                    <textarea
+                      id="bio"
+                      name="bio"
+                      rows="3"
+                      class="mt-2 block w-full rounded-md bg-white px-3 py-2 text-base text-zinc-950 outline-1 -outline-offset-1 outline-zinc-950/10 placeholder:text-zinc-400 focus:outline-2 focus:-outline-offset-1 focus:outline-emerald-600 sm:py-1.5 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-zinc-500 dark:focus:outline-emerald-500">Design systems at Acme. I live in the #design channel — ask me about prototypes, keyboard shortcuts, or where a thread went.</textarea>
+                    <p class="mt-2 text-base text-zinc-500 sm:text-sm/6 dark:text-zinc-400">Shown on your profile card when someone hovers your name.</p>
+                  </div>
+
+                  <div>
+                    <label for="timezone" class="block text-base font-medium sm:text-sm/6">Timezone</label>
+                    <div class="mt-2 inline-grid w-full max-w-xs grid-cols-[1fr_--spacing(8)]">
+                      <select
+                        id="timezone"
+                        name="timezone"
+                        class="col-span-full row-start-1 w-full appearance-none rounded-md bg-white py-2 pr-8 pl-3 text-base text-zinc-950 outline-1 -outline-offset-1 outline-zinc-950/10 focus:outline-2 focus:-outline-offset-1 focus:outline-emerald-600 sm:py-1.5 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:focus:outline-emerald-500"
+                      >
+                        <option>Hawaii</option>
+                        <option>Alaska</option>
+                        <option selected>Pacific Time (US &amp; Canada)</option>
+                        <option>Mountain Time (US &amp; Canada)</option>
+                        <option>Central Time (US &amp; Canada)</option>
+                        <option>Eastern Time (US &amp; Canada)</option>
+                        <option>London</option>
+                        <option>Berlin</option>
+                        <option>Tokyo</option>
+                      </select>
+                      <svg viewBox="0 0 8 5" width="8" height="5" fill="none" aria-hidden="true" class="pointer-events-none col-start-2 row-start-1 place-self-center text-zinc-500 dark:text-zinc-400">
+                        <path d="M.5.5 4 4 7.5.5" stroke="currentcolor" />
+                      </svg>
+                    </div>
+                    <p class="mt-2 text-base text-zinc-500 sm:text-sm/6 dark:text-zinc-400">Sets when your day starts for digests and quiet hours.</p>
+                  </div>
+
+                  <div class="flex items-center justify-end gap-4 border-t border-zinc-950/5 pt-6 dark:border-white/10">
+                    <p class="flex items-center gap-1.5 text-base text-zinc-500 sm:text-sm/6 dark:text-zinc-400" role="status">
+                      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" class="size-4 shrink-0">
+                        <path
+                          fill-rule="evenodd"
+                          clip-rule="evenodd"
+                          d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14Zm3.844-8.791a.75.75 0 0 0-1.188-.918l-3.7 4.79-1.649-1.833a.75.75 0 1 0-1.114 1.004l2.25 2.5a.75.75 0 0 0 1.15-.043l4.25-5.5Z"
+                          class="fill-emerald-600 dark:fill-emerald-500"
+                        />
+                      </svg>
+                      Saved just now
+                    </p>
+                    <button
+                      type="submit"
+                      class="rounded-md bg-emerald-600 px-3.5 py-2 text-base font-semibold text-white hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:px-3 sm:text-sm dark:focus-visible:outline-emerald-500"
+                    >
+                      Save changes
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </section>
+
+            
+            <section id="notifications" aria-labelledby="notifications-heading" class="py-10 first:pt-0 sm:py-12">
+              <div class="md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:gap-x-10">
+                <div>
+                  <h2 id="notifications-heading" class="text-base/7 font-semibold">Notifications</h2>
+                  <p class="mt-1 max-w-[48ch] text-base text-pretty text-zinc-500 sm:text-sm/6 dark:text-zinc-400">
+                    Choose what you hear about, and how it reaches you.
+                  </p>
+                </div>
+                <div class="mt-6 flex max-w-xl flex-col gap-10 md:mt-0">
+                  <fieldset>
+                    <legend class="text-base font-medium sm:text-sm/6">Notify me about</legend>
+                    <div class="mt-2 divide-y divide-zinc-950/5 dark:divide-white/10">
+                      <div class="flex items-start justify-between gap-6 py-4">
+                        <div>
+                          <label for="notify-mentions" class="block text-base font-medium sm:text-sm/6">Mentions &amp; keywords</label>
+                          <p class="mt-0.5 text-base text-pretty text-zinc-500 sm:text-sm/6 dark:text-zinc-400">When someone mentions you or uses one of your keywords.</p>
+                        </div>
+                        <div class="flex h-lh items-center text-base sm:text-sm/6">
+                          <div class="group relative inline-flex w-11 shrink-0 rounded-full bg-zinc-200 p-0.5 inset-ring inset-ring-zinc-900/5 outline-emerald-600 outline-offset-2 transition-colors duration-200 ease-in-out has-checked:bg-emerald-600 has-focus-visible:outline-2 sm:w-9 dark:bg-white/5 dark:inset-ring-white/10 dark:outline-emerald-500 dark:has-checked:bg-emerald-500">
+                            <span class="aspect-square w-1/2 rounded-full bg-white shadow-xs ring-1 ring-zinc-900/5 transition-transform duration-200 ease-in-out group-has-checked:translate-x-full"></span>
+                            <input id="notify-mentions" name="notify-mentions" type="checkbox" checked class="absolute inset-0 size-full appearance-none focus:outline-hidden" />
+                          </div>
+                        </div>
+                      </div>
+                      <div class="flex items-start justify-between gap-6 py-4">
+                        <div>
+                          <label for="notify-dms" class="block text-base font-medium sm:text-sm/6">Direct messages</label>
+                          <p class="mt-0.5 text-base text-pretty text-zinc-500 sm:text-sm/6 dark:text-zinc-400">New messages sent directly to you.</p>
+                        </div>
+                        <div class="flex h-lh items-center text-base sm:text-sm/6">
+                          <div class="group relative inline-flex w-11 shrink-0 rounded-full bg-zinc-200 p-0.5 inset-ring inset-ring-zinc-900/5 outline-emerald-600 outline-offset-2 transition-colors duration-200 ease-in-out has-checked:bg-emerald-600 has-focus-visible:outline-2 sm:w-9 dark:bg-white/5 dark:inset-ring-white/10 dark:outline-emerald-500 dark:has-checked:bg-emerald-500">
+                            <span class="aspect-square w-1/2 rounded-full bg-white shadow-xs ring-1 ring-zinc-900/5 transition-transform duration-200 ease-in-out group-has-checked:translate-x-full"></span>
+                            <input id="notify-dms" name="notify-dms" type="checkbox" checked class="absolute inset-0 size-full appearance-none focus:outline-hidden" />
+                          </div>
+                        </div>
+                      </div>
+                      <div class="flex items-start justify-between gap-6 py-4">
+                        <div>
+                          <label for="notify-threads" class="block text-base font-medium sm:text-sm/6">Thread replies</label>
+                          <p class="mt-0.5 text-base text-pretty text-zinc-500 sm:text-sm/6 dark:text-zinc-400">Replies in threads you follow.</p>
+                        </div>
+                        <div class="flex h-lh items-center text-base sm:text-sm/6">
+                          <div class="group relative inline-flex w-11 shrink-0 rounded-full bg-zinc-200 p-0.5 inset-ring inset-ring-zinc-900/5 outline-emerald-600 outline-offset-2 transition-colors duration-200 ease-in-out has-checked:bg-emerald-600 has-focus-visible:outline-2 sm:w-9 dark:bg-white/5 dark:inset-ring-white/10 dark:outline-emerald-500 dark:has-checked:bg-emerald-500">
+                            <span class="aspect-square w-1/2 rounded-full bg-white shadow-xs ring-1 ring-zinc-900/5 transition-transform duration-200 ease-in-out group-has-checked:translate-x-full"></span>
+                            <input id="notify-threads" name="notify-threads" type="checkbox" class="absolute inset-0 size-full appearance-none focus:outline-hidden" />
+                          </div>
+                        </div>
+                      </div>
+                      <div class="flex items-start justify-between gap-6 py-4">
+                        <div>
+                          <label for="notify-digest" class="block text-base font-medium sm:text-sm/6">Weekly digest</label>
+                          <p class="mt-0.5 text-base text-pretty text-zinc-500 sm:text-sm/6 dark:text-zinc-400">A summary of workspace activity, sent Monday mornings.</p>
+                        </div>
+                        <div class="flex h-lh items-center text-base sm:text-sm/6">
+                          <div class="group relative inline-flex w-11 shrink-0 rounded-full bg-zinc-200 p-0.5 inset-ring inset-ring-zinc-900/5 outline-emerald-600 outline-offset-2 transition-colors duration-200 ease-in-out has-checked:bg-emerald-600 has-focus-visible:outline-2 sm:w-9 dark:bg-white/5 dark:inset-ring-white/10 dark:outline-emerald-500 dark:has-checked:bg-emerald-500">
+                            <span class="aspect-square w-1/2 rounded-full bg-white shadow-xs ring-1 ring-zinc-900/5 transition-transform duration-200 ease-in-out group-has-checked:translate-x-full"></span>
+                            <input id="notify-digest" name="notify-digest" type="checkbox" checked class="absolute inset-0 size-full appearance-none focus:outline-hidden" />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </fieldset>
+
+                  <div>
+                    <h3 class="text-base font-medium sm:text-sm/6">Delivery channels</h3>
+                    <p class="mt-1 text-base text-pretty text-zinc-500 sm:text-sm/6 dark:text-zinc-400">Choose how each kind of notification reaches you.</p>
+                    <div class="-mx-4 -my-2 mt-2 overflow-x-auto whitespace-nowrap sm:-mx-6 lg:mx-0 lg:my-0 lg:mt-4 lg:overflow-visible">
+                      <div class="inline-block min-w-full px-4 py-2 align-middle sm:px-6 lg:px-0 lg:py-0">
+                        <table class="w-full">
+                          <thead>
+                            <tr class="text-base text-zinc-500 sm:text-sm/6 dark:text-zinc-400">
+                              <th scope="col" class="py-2 pr-4 text-left font-medium whitespace-nowrap">Notification</th>
+                              <th scope="col" class="w-14 px-2 py-2 text-center font-medium whitespace-nowrap">Email</th>
+                              <th scope="col" class="w-14 px-2 py-2 text-center font-medium whitespace-nowrap">Push</th>
+                              <th scope="col" class="w-14 px-2 py-2 text-center font-medium whitespace-nowrap">SMS</th>
+                            </tr>
+                          </thead>
+                          <tbody class="text-base sm:text-sm/6">
+                            <tr class="border-t border-zinc-950/5 dark:border-white/10">
+                              <td class="py-3 pr-4 font-medium">Mentions &amp; keywords</td>
+                              <td class="px-2 py-3 text-center">
+                                <span class="group inline-grid size-5 grid-cols-1 sm:size-4">
+                                  <input type="checkbox" checked name="deliver-mentions-email" aria-label="Deliver mentions and keywords by email" class="col-start-1 row-start-1 appearance-none rounded-sm border border-zinc-300 bg-white checked:border-emerald-600 checked:bg-emerald-600 indeterminate:border-emerald-600 indeterminate:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:border-zinc-300 disabled:bg-zinc-100 disabled:checked:bg-zinc-100 dark:border-white/10 dark:bg-white/5 dark:checked:border-emerald-500 dark:checked:bg-emerald-500 dark:indeterminate:border-emerald-500 dark:indeterminate:bg-emerald-500 dark:focus-visible:outline-emerald-500 dark:disabled:border-white/5 dark:disabled:bg-white/10 dark:disabled:checked:bg-white/10 forced-colors:appearance-auto" />
+                                  <svg viewBox="0 0 14 14" fill="none" class="pointer-events-none col-start-1 row-start-1 size-7/8 self-center justify-self-center stroke-white group-has-disabled:stroke-zinc-950/25 dark:group-has-disabled:stroke-white/25">
+                                    <path d="M3 8L6 11L11 3.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-checked:opacity-0" />
+                                    <path d="M3 7H11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-indeterminate:opacity-0" />
+                                  </svg>
+                                </span>
+                              </td>
+                              <td class="px-2 py-3 text-center">
+                                <span class="group inline-grid size-5 grid-cols-1 sm:size-4">
+                                  <input type="checkbox" checked name="deliver-mentions-push" aria-label="Deliver mentions and keywords by push" class="col-start-1 row-start-1 appearance-none rounded-sm border border-zinc-300 bg-white checked:border-emerald-600 checked:bg-emerald-600 indeterminate:border-emerald-600 indeterminate:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:border-zinc-300 disabled:bg-zinc-100 disabled:checked:bg-zinc-100 dark:border-white/10 dark:bg-white/5 dark:checked:border-emerald-500 dark:checked:bg-emerald-500 dark:indeterminate:border-emerald-500 dark:indeterminate:bg-emerald-500 dark:focus-visible:outline-emerald-500 dark:disabled:border-white/5 dark:disabled:bg-white/10 dark:disabled:checked:bg-white/10 forced-colors:appearance-auto" />
+                                  <svg viewBox="0 0 14 14" fill="none" class="pointer-events-none col-start-1 row-start-1 size-7/8 self-center justify-self-center stroke-white group-has-disabled:stroke-zinc-950/25 dark:group-has-disabled:stroke-white/25">
+                                    <path d="M3 8L6 11L11 3.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-checked:opacity-0" />
+                                    <path d="M3 7H11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-indeterminate:opacity-0" />
+                                  </svg>
+                                </span>
+                              </td>
+                              <td class="px-2 py-3 text-center">
+                                <span class="group inline-grid size-5 grid-cols-1 sm:size-4">
+                                  <input type="checkbox" name="deliver-mentions-sms" aria-label="Deliver mentions and keywords by SMS" class="col-start-1 row-start-1 appearance-none rounded-sm border border-zinc-300 bg-white checked:border-emerald-600 checked:bg-emerald-600 indeterminate:border-emerald-600 indeterminate:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:border-zinc-300 disabled:bg-zinc-100 disabled:checked:bg-zinc-100 dark:border-white/10 dark:bg-white/5 dark:checked:border-emerald-500 dark:checked:bg-emerald-500 dark:indeterminate:border-emerald-500 dark:indeterminate:bg-emerald-500 dark:focus-visible:outline-emerald-500 dark:disabled:border-white/5 dark:disabled:bg-white/10 dark:disabled:checked:bg-white/10 forced-colors:appearance-auto" />
+                                  <svg viewBox="0 0 14 14" fill="none" class="pointer-events-none col-start-1 row-start-1 size-7/8 self-center justify-self-center stroke-white group-has-disabled:stroke-zinc-950/25 dark:group-has-disabled:stroke-white/25">
+                                    <path d="M3 8L6 11L11 3.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-checked:opacity-0" />
+                                    <path d="M3 7H11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-indeterminate:opacity-0" />
+                                  </svg>
+                                </span>
+                              </td>
+                            </tr>
+                            <tr class="border-t border-zinc-950/5 dark:border-white/10">
+                              <td class="py-3 pr-4 font-medium">Direct messages</td>
+                              <td class="px-2 py-3 text-center">
+                                <span class="group inline-grid size-5 grid-cols-1 sm:size-4">
+                                  <input type="checkbox" name="deliver-dms-email" aria-label="Deliver direct messages by email" class="col-start-1 row-start-1 appearance-none rounded-sm border border-zinc-300 bg-white checked:border-emerald-600 checked:bg-emerald-600 indeterminate:border-emerald-600 indeterminate:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:border-zinc-300 disabled:bg-zinc-100 disabled:checked:bg-zinc-100 dark:border-white/10 dark:bg-white/5 dark:checked:border-emerald-500 dark:checked:bg-emerald-500 dark:indeterminate:border-emerald-500 dark:indeterminate:bg-emerald-500 dark:focus-visible:outline-emerald-500 dark:disabled:border-white/5 dark:disabled:bg-white/10 dark:disabled:checked:bg-white/10 forced-colors:appearance-auto" />
+                                  <svg viewBox="0 0 14 14" fill="none" class="pointer-events-none col-start-1 row-start-1 size-7/8 self-center justify-self-center stroke-white group-has-disabled:stroke-zinc-950/25 dark:group-has-disabled:stroke-white/25">
+                                    <path d="M3 8L6 11L11 3.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-checked:opacity-0" />
+                                    <path d="M3 7H11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-indeterminate:opacity-0" />
+                                  </svg>
+                                </span>
+                              </td>
+                              <td class="px-2 py-3 text-center">
+                                <span class="group inline-grid size-5 grid-cols-1 sm:size-4">
+                                  <input type="checkbox" checked name="deliver-dms-push" aria-label="Deliver direct messages by push" class="col-start-1 row-start-1 appearance-none rounded-sm border border-zinc-300 bg-white checked:border-emerald-600 checked:bg-emerald-600 indeterminate:border-emerald-600 indeterminate:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:border-zinc-300 disabled:bg-zinc-100 disabled:checked:bg-zinc-100 dark:border-white/10 dark:bg-white/5 dark:checked:border-emerald-500 dark:checked:bg-emerald-500 dark:indeterminate:border-emerald-500 dark:indeterminate:bg-emerald-500 dark:focus-visible:outline-emerald-500 dark:disabled:border-white/5 dark:disabled:bg-white/10 dark:disabled:checked:bg-white/10 forced-colors:appearance-auto" />
+                                  <svg viewBox="0 0 14 14" fill="none" class="pointer-events-none col-start-1 row-start-1 size-7/8 self-center justify-self-center stroke-white group-has-disabled:stroke-zinc-950/25 dark:group-has-disabled:stroke-white/25">
+                                    <path d="M3 8L6 11L11 3.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-checked:opacity-0" />
+                                    <path d="M3 7H11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-indeterminate:opacity-0" />
+                                  </svg>
+                                </span>
+                              </td>
+                              <td class="px-2 py-3 text-center">
+                                <span class="group inline-grid size-5 grid-cols-1 sm:size-4">
+                                  <input type="checkbox" checked name="deliver-dms-sms" aria-label="Deliver direct messages by SMS" class="col-start-1 row-start-1 appearance-none rounded-sm border border-zinc-300 bg-white checked:border-emerald-600 checked:bg-emerald-600 indeterminate:border-emerald-600 indeterminate:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:border-zinc-300 disabled:bg-zinc-100 disabled:checked:bg-zinc-100 dark:border-white/10 dark:bg-white/5 dark:checked:border-emerald-500 dark:checked:bg-emerald-500 dark:indeterminate:border-emerald-500 dark:indeterminate:bg-emerald-500 dark:focus-visible:outline-emerald-500 dark:disabled:border-white/5 dark:disabled:bg-white/10 dark:disabled:checked:bg-white/10 forced-colors:appearance-auto" />
+                                  <svg viewBox="0 0 14 14" fill="none" class="pointer-events-none col-start-1 row-start-1 size-7/8 self-center justify-self-center stroke-white group-has-disabled:stroke-zinc-950/25 dark:group-has-disabled:stroke-white/25">
+                                    <path d="M3 8L6 11L11 3.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-checked:opacity-0" />
+                                    <path d="M3 7H11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-indeterminate:opacity-0" />
+                                  </svg>
+                                </span>
+                              </td>
+                            </tr>
+                            <tr class="border-t border-zinc-950/5 dark:border-white/10">
+                              <td class="py-3 pr-4 font-medium text-zinc-400 dark:text-zinc-500">Thread replies</td>
+                              <td class="px-2 py-3 text-center">
+                                <span class="group inline-grid size-5 grid-cols-1 sm:size-4">
+                                  <input type="checkbox" disabled name="deliver-threads-email" aria-label="Deliver thread replies by email" class="col-start-1 row-start-1 appearance-none rounded-sm border border-zinc-300 bg-white checked:border-emerald-600 checked:bg-emerald-600 indeterminate:border-emerald-600 indeterminate:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:border-zinc-300 disabled:bg-zinc-100 disabled:checked:bg-zinc-100 dark:border-white/10 dark:bg-white/5 dark:checked:border-emerald-500 dark:checked:bg-emerald-500 dark:indeterminate:border-emerald-500 dark:indeterminate:bg-emerald-500 dark:focus-visible:outline-emerald-500 dark:disabled:border-white/5 dark:disabled:bg-white/10 dark:disabled:checked:bg-white/10 forced-colors:appearance-auto" />
+                                  <svg viewBox="0 0 14 14" fill="none" class="pointer-events-none col-start-1 row-start-1 size-7/8 self-center justify-self-center stroke-white group-has-disabled:stroke-zinc-950/25 dark:group-has-disabled:stroke-white/25">
+                                    <path d="M3 8L6 11L11 3.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-checked:opacity-0" />
+                                    <path d="M3 7H11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-indeterminate:opacity-0" />
+                                  </svg>
+                                </span>
+                              </td>
+                              <td class="px-2 py-3 text-center">
+                                <span class="group inline-grid size-5 grid-cols-1 sm:size-4">
+                                  <input type="checkbox" disabled name="deliver-threads-push" aria-label="Deliver thread replies by push" class="col-start-1 row-start-1 appearance-none rounded-sm border border-zinc-300 bg-white checked:border-emerald-600 checked:bg-emerald-600 indeterminate:border-emerald-600 indeterminate:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:border-zinc-300 disabled:bg-zinc-100 disabled:checked:bg-zinc-100 dark:border-white/10 dark:bg-white/5 dark:checked:border-emerald-500 dark:checked:bg-emerald-500 dark:indeterminate:border-emerald-500 dark:indeterminate:bg-emerald-500 dark:focus-visible:outline-emerald-500 dark:disabled:border-white/5 dark:disabled:bg-white/10 dark:disabled:checked:bg-white/10 forced-colors:appearance-auto" />
+                                  <svg viewBox="0 0 14 14" fill="none" class="pointer-events-none col-start-1 row-start-1 size-7/8 self-center justify-self-center stroke-white group-has-disabled:stroke-zinc-950/25 dark:group-has-disabled:stroke-white/25">
+                                    <path d="M3 8L6 11L11 3.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-checked:opacity-0" />
+                                    <path d="M3 7H11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-indeterminate:opacity-0" />
+                                  </svg>
+                                </span>
+                              </td>
+                              <td class="px-2 py-3 text-center">
+                                <span class="group inline-grid size-5 grid-cols-1 sm:size-4">
+                                  <input type="checkbox" disabled name="deliver-threads-sms" aria-label="Deliver thread replies by SMS" class="col-start-1 row-start-1 appearance-none rounded-sm border border-zinc-300 bg-white checked:border-emerald-600 checked:bg-emerald-600 indeterminate:border-emerald-600 indeterminate:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:border-zinc-300 disabled:bg-zinc-100 disabled:checked:bg-zinc-100 dark:border-white/10 dark:bg-white/5 dark:checked:border-emerald-500 dark:checked:bg-emerald-500 dark:indeterminate:border-emerald-500 dark:indeterminate:bg-emerald-500 dark:focus-visible:outline-emerald-500 dark:disabled:border-white/5 dark:disabled:bg-white/10 dark:disabled:checked:bg-white/10 forced-colors:appearance-auto" />
+                                  <svg viewBox="0 0 14 14" fill="none" class="pointer-events-none col-start-1 row-start-1 size-7/8 self-center justify-self-center stroke-white group-has-disabled:stroke-zinc-950/25 dark:group-has-disabled:stroke-white/25">
+                                    <path d="M3 8L6 11L11 3.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-checked:opacity-0" />
+                                    <path d="M3 7H11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-not-has-indeterminate:opacity-0" />
+                                  </svg>
+                                </span>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <p class="mt-2 text-base text-zinc-500 sm:text-sm/6 dark:text-zinc-400">Thread replies are turned off, so their channels are disabled.</p>
+                  </div>
+
+                  <div>
+                    <div class="flex items-start justify-between gap-6">
+                      <div>
+                        <label for="quiet-hours" class="block text-base font-medium sm:text-sm/6">Quiet hours</label>
+                        <p class="mt-0.5 text-base text-pretty text-zinc-500 sm:text-sm/6 dark:text-zinc-400">Notifications are paused from 10:00 PM to 8:00 AM.</p>
+                      </div>
+                      <div class="flex h-lh items-center text-base sm:text-sm/6">
+                        <div class="group relative inline-flex w-11 shrink-0 rounded-full bg-zinc-200 p-0.5 inset-ring inset-ring-zinc-900/5 outline-emerald-600 outline-offset-2 transition-colors duration-200 ease-in-out has-checked:bg-emerald-600 has-focus-visible:outline-2 sm:w-9 dark:bg-white/5 dark:inset-ring-white/10 dark:outline-emerald-500 dark:has-checked:bg-emerald-500">
+                          <span class="aspect-square w-1/2 rounded-full bg-white shadow-xs ring-1 ring-zinc-900/5 transition-transform duration-200 ease-in-out group-has-checked:translate-x-full"></span>
+                          <input id="quiet-hours" name="quiet-hours" type="checkbox" checked class="absolute inset-0 size-full appearance-none focus:outline-hidden" />
+                        </div>
+                      </div>
+                    </div>
+                    <div class="mt-4 grid max-w-xs grid-cols-2 gap-4">
+                      <div>
+                        <label for="quiet-from" class="block text-base font-medium sm:text-sm/6">From</label>
+                        <div class="mt-2 inline-grid w-full grid-cols-[1fr_--spacing(8)]">
+                          <select
+                            id="quiet-from"
+                            name="quiet-from"
+                            class="col-span-full row-start-1 w-full appearance-none rounded-md bg-white py-2 pr-8 pl-3 text-base text-zinc-950 outline-1 -outline-offset-1 outline-zinc-950/10 focus:outline-2 focus:-outline-offset-1 focus:outline-emerald-600 sm:py-1.5 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:focus:outline-emerald-500"
+                          >
+                            <option>8:00 PM</option>
+                            <option>9:00 PM</option>
+                            <option selected>10:00 PM</option>
+                            <option>11:00 PM</option>
+                            <option>12:00 AM</option>
+                          </select>
+                          <svg viewBox="0 0 8 5" width="8" height="5" fill="none" aria-hidden="true" class="pointer-events-none col-start-2 row-start-1 place-self-center text-zinc-500 dark:text-zinc-400">
+                            <path d="M.5.5 4 4 7.5.5" stroke="currentcolor" />
+                          </svg>
+                        </div>
+                      </div>
+                      <div>
+                        <label for="quiet-to" class="block text-base font-medium sm:text-sm/6">To</label>
+                        <div class="mt-2 inline-grid w-full grid-cols-[1fr_--spacing(8)]">
+                          <select
+                            id="quiet-to"
+                            name="quiet-to"
+                            class="col-span-full row-start-1 w-full appearance-none rounded-md bg-white py-2 pr-8 pl-3 text-base text-zinc-950 outline-1 -outline-offset-1 outline-zinc-950/10 focus:outline-2 focus:-outline-offset-1 focus:outline-emerald-600 sm:py-1.5 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:focus:outline-emerald-500"
+                          >
+                            <option>6:00 AM</option>
+                            <option>7:00 AM</option>
+                            <option selected>8:00 AM</option>
+                            <option>9:00 AM</option>
+                            <option>10:00 AM</option>
+                          </select>
+                          <svg viewBox="0 0 8 5" width="8" height="5" fill="none" aria-hidden="true" class="pointer-events-none col-start-2 row-start-1 place-self-center text-zinc-500 dark:text-zinc-400">
+                            <path d="M.5.5 4 4 7.5.5" stroke="currentcolor" />
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            
+            <section id="security" aria-labelledby="security-heading" class="py-10 first:pt-0 sm:py-12">
+              <div class="md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:gap-x-10">
+                <div>
+                  <h2 id="security-heading" class="text-base/7 font-semibold">Security</h2>
+                  <p class="mt-1 max-w-[48ch] text-base text-pretty text-zinc-500 sm:text-sm/6 dark:text-zinc-400">
+                    Keep your account safe and review where you're signed in.
+                  </p>
+                </div>
+                <div class="mt-6 max-w-xl divide-y divide-zinc-950/5 md:mt-0 dark:divide-white/10">
+                  <div class="flex flex-col gap-3 pb-5 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+                    <div>
+                      <h3 class="text-base font-medium sm:text-sm/6">Password</h3>
+                      <p class="mt-0.5 text-base text-pretty text-zinc-500 sm:text-sm/6 dark:text-zinc-400">Last changed 3 months ago.</p>
+                    </div>
+                    <button
+                      type="button"
+                      class="self-start rounded-md bg-white px-2.5 py-1.5 text-base font-medium whitespace-nowrap text-zinc-950 shadow-xs inset-ring inset-ring-zinc-950/10 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:px-2 sm:py-1 sm:text-sm dark:bg-white/10 dark:text-white dark:shadow-none dark:inset-ring-white/5 dark:hover:bg-white/15 dark:focus-visible:outline-emerald-500"
+                    >
+                      Change password
+                    </button>
+                  </div>
+
+                  <div class="flex flex-col gap-3 py-5 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+                    <div>
+                      <div class="flex flex-wrap items-center gap-2 text-base sm:text-sm/6">
+                        <h3 class="font-medium">Two-factor authentication</h3>
+                        <span class="inline-flex items-center gap-1 rounded-full bg-emerald-600/10 py-0.5 pr-2 pl-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400">
+                          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" class="size-4 shrink-0">
+                            <path
+                              fill-rule="evenodd"
+                              clip-rule="evenodd"
+                              d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14Zm3.844-8.791a.75.75 0 0 0-1.188-.918l-3.7 4.79-1.649-1.833a.75.75 0 1 0-1.114 1.004l2.25 2.5a.75.75 0 0 0 1.15-.043l4.25-5.5Z"
+                              class="fill-emerald-600 dark:fill-emerald-400"
+                            />
+                          </svg>
+                          Enabled
+                        </span>
+                      </div>
+                      <p class="mt-0.5 max-w-[48ch] text-base text-pretty text-zinc-500 sm:text-sm/6 dark:text-zinc-400">
+                        Signing in on a new device requires a code from your authenticator app.
+                      </p>
+                    </div>
+                    <div class="flex shrink-0 flex-wrap gap-2.5">
+                      <button
+                        type="button"
+                        class="rounded-md bg-white px-2.5 py-1.5 text-base font-medium whitespace-nowrap text-zinc-950 shadow-xs inset-ring inset-ring-zinc-950/10 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:px-2 sm:py-1 sm:text-sm dark:bg-white/10 dark:text-white dark:shadow-none dark:inset-ring-white/5 dark:hover:bg-white/15 dark:focus-visible:outline-emerald-500"
+                      >
+                        Manage
+                      </button>
+                      <button
+                        type="button"
+                        class="rounded-md bg-white px-2.5 py-1.5 text-base font-medium whitespace-nowrap text-zinc-950 shadow-xs inset-ring inset-ring-zinc-950/10 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:px-2 sm:py-1 sm:text-sm dark:bg-white/10 dark:text-white dark:shadow-none dark:inset-ring-white/5 dark:hover:bg-white/15 dark:focus-visible:outline-emerald-500"
+                      >
+                        Regenerate backup codes
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="pt-5">
+                    <h3 class="text-base font-medium sm:text-sm/6">Active sessions</h3>
+                    <p class="mt-0.5 text-base text-pretty text-zinc-500 sm:text-sm/6 dark:text-zinc-400">You're signed in on 3 devices.</p>
+                    <ul role="list" class="mt-2 divide-y divide-zinc-950/5 dark:divide-white/10">
+                      <li class="flex items-center justify-between gap-6 py-4">
+                        <div>
+                          <div class="flex flex-wrap items-center gap-2 text-base sm:text-sm/6">
+                            <p class="font-medium">MacBook Pro</p>
+                            <span class="rounded-full bg-emerald-600/10 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400">This device</span>
+                          </div>
+                          <p class="mt-0.5 text-base text-zinc-500 sm:text-sm/6 dark:text-zinc-400">San Francisco</p>
+                        </div>
+                      </li>
+                      <li class="flex items-center justify-between gap-6 py-4">
+                        <div>
+                          <p class="text-base font-medium sm:text-sm/6">Chrome</p>
+                          <p class="mt-0.5 text-base text-zinc-500 sm:text-sm/6 dark:text-zinc-400">Berlin · Last active 2 days ago</p>
+                        </div>
+                        <button
+                          type="button"
+                          class="shrink-0 rounded-md bg-white px-2.5 py-1.5 text-base font-medium text-zinc-950 shadow-xs inset-ring inset-ring-zinc-950/10 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:px-2 sm:py-1 sm:text-sm dark:bg-white/10 dark:text-white dark:shadow-none dark:inset-ring-white/5 dark:hover:bg-white/15 dark:focus-visible:outline-emerald-500"
+                        >
+                          Revoke<span class="sr-only"> session on Chrome, Berlin</span>
+                        </button>
+                      </li>
+                      <li class="flex items-center justify-between gap-6 py-4 last:pb-0">
+                        <div>
+                          <p class="text-base font-medium sm:text-sm/6">iPhone 15</p>
+                          <p class="mt-0.5 text-base text-zinc-500 sm:text-sm/6 dark:text-zinc-400">San Francisco · Last active 5 hours ago</p>
+                        </div>
+                        <button
+                          type="button"
+                          class="shrink-0 rounded-md bg-white px-2.5 py-1.5 text-base font-medium text-zinc-950 shadow-xs inset-ring inset-ring-zinc-950/10 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:px-2 sm:py-1 sm:text-sm dark:bg-white/10 dark:text-white dark:shadow-none dark:inset-ring-white/5 dark:hover:bg-white/15 dark:focus-visible:outline-emerald-500"
+                        >
+                          Revoke<span class="sr-only"> session on iPhone 15, San Francisco</span>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            
+            <section id="danger" aria-labelledby="danger-heading" class="py-10 first:pt-0 sm:py-12">
+              <div class="md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:gap-x-10">
+                <div>
+                  <h2 id="danger-heading" class="text-base/7 font-semibold text-red-600 dark:text-red-400">Danger zone</h2>
+                  <p class="mt-1 max-w-[48ch] text-base text-pretty text-zinc-500 sm:text-sm/6 dark:text-zinc-400">
+                    These actions are permanent. Please proceed carefully.
+                  </p>
+                </div>
+                <div class="mt-6 max-w-xl rounded-lg border border-red-600/20 md:mt-0 dark:border-red-500/25">
+                  <div class="divide-y divide-red-600/10 dark:divide-red-500/15">
+                    <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6 sm:p-5">
+                      <div>
+                        <h3 class="text-base font-medium sm:text-sm/6">Transfer workspace ownership</h3>
+                        <p class="mt-0.5 max-w-[48ch] text-base text-pretty text-zinc-500 sm:text-sm/6 dark:text-zinc-400">
+                          Hand the Acme workspace to another admin. You'll keep your account and message history.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        class="self-start rounded-md bg-white px-2.5 py-1.5 text-base font-medium whitespace-nowrap text-zinc-950 shadow-xs inset-ring inset-ring-zinc-950/10 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 sm:px-2 sm:py-1 sm:text-sm dark:bg-white/10 dark:text-white dark:shadow-none dark:inset-ring-white/5 dark:hover:bg-white/15 dark:focus-visible:outline-red-500"
+                      >
+                        Transfer ownership
+                      </button>
+                    </div>
+                    <div class="p-4 sm:p-5">
+                      <h3 class="text-base font-medium sm:text-sm/6">Delete account</h3>
+                      <p class="mt-0.5 max-w-[48ch] text-base text-pretty text-zinc-500 sm:text-sm/6 dark:text-zinc-400">
+                        Permanently delete your account, messages, and files. This can't be undone.
+                      </p>
+                      <div class="mt-4">
+                        <label for="delete-confirm" class="block text-base font-medium sm:text-sm/6">
+                          Type <code class="font-mono text-red-600 dark:text-red-400">@samreyes</code> to confirm
+                        </label>
+                        <div class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
+                          <input
+                            id="delete-confirm"
+                            name="delete-confirm"
+                            type="text"
+                            autocomplete="off"
+                            autocapitalize="off"
+                            spellcheck="false"
+                            placeholder="@samreyes"
+                            aria-describedby="delete-confirm-hint"
+                            class="block w-full max-w-xs rounded-md bg-white px-3 py-2 font-mono text-base text-zinc-950 outline-1 -outline-offset-1 outline-zinc-950/10 placeholder:text-zinc-400 focus:outline-2 focus:-outline-offset-1 focus:outline-red-600 sm:py-1.5 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-zinc-500 dark:focus:outline-red-500"
+                          />
+                          <button
+                            id="delete-account"
+                            type="button"
+                            disabled
+                            class="self-start rounded-md bg-red-600/10 px-2.5 py-1.5 text-base font-medium whitespace-nowrap text-red-700 inset-ring inset-ring-red-600/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 enabled:hover:bg-red-600/15 disabled:cursor-not-allowed disabled:opacity-40 sm:px-2 sm:py-1 sm:text-sm dark:bg-red-500/10 dark:text-red-400 dark:inset-ring-red-500/25 dark:enabled:hover:bg-red-500/15 dark:focus-visible:outline-red-500"
+                          >
+                            Delete account
+                          </button>
+                        </div>
+                        <p id="delete-confirm-hint" class="mt-2 text-base text-zinc-500 sm:text-sm/6 dark:text-zinc-400">
+                          The button unlocks once the username matches exactly.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      document.querySelectorAll("form").forEach((form) => {
+        form.addEventListener("submit", (event) => event.preventDefault());
+      });
+
+      const confirmField = document.getElementById("delete-confirm");
+      const deleteButton = document.getElementById("delete-account");
+      if (confirmField && deleteButton) {
+        confirmField.addEventListener("input", () => {
+          deleteButton.disabled = confirmField.value.trim() !== "@samreyes";
+        });
+      }
+    </script>
+  </body>
+</html>

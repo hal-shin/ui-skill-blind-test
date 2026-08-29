@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relay — Account settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Fragment+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #e8e6e1;
+    --panel: #f5f4f1;
+    --panel-2: #edebe6;
+    --well: #e2dfd9;
+    --ink: #1a1c1f;
+    --muted: #585d64;
+    --faint: #62676e;
+    --line: #d3d0c9;
+    --line-strong: #b9b5ac;
+    --live: #e8a01c;
+    --live-soft: rgba(232, 160, 28, .16);
+    --live-ink: #7d5600;
+    --ok: #2c7a44;
+    --ok-soft: rgba(44, 122, 68, .12);
+    --danger: #b3261e;
+    --danger-ink: #a02019;
+    --danger-soft: rgba(179, 38, 30, .08);
+    --btn-ink-bg: #1a1c1f;
+    --btn-ink-fg: #f5f4f1;
+    --lamp-off: #c9c5bd;
+    --shadow: 0 1px 2px rgba(26, 28, 31, .07), 0 8px 24px -12px rgba(26, 28, 31, .18);
+    --speed: 180ms;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1013;
+      --panel: #17181c;
+      --panel-2: #1d1f24;
+      --well: #101114;
+      --ink: #eceae4;
+      --muted: #a3a7ae;
+      --faint: #83878e;
+      --line: #2a2c31;
+      --line-strong: #3b3e44;
+      --live: #f2b135;
+      --live-soft: rgba(242, 177, 53, .14);
+      --live-ink: #f2b135;
+      --ok: #63c380;
+      --ok-soft: rgba(99, 195, 128, .13);
+      --danger: #e5544b;
+      --danger-ink: #ef7168;
+      --danger-soft: rgba(229, 84, 75, .1);
+      --btn-ink-bg: #eceae4;
+      --btn-ink-fg: #14151a;
+      --lamp-off: #34373d;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 10px 28px -14px rgba(0, 0, 0, .7);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1200px 500px at 70% -10%, var(--live-soft), transparent 60%),
+      var(--bg);
+    color: var(--ink);
+    font-family: "Archivo", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--live); color: #1a1300; }
+  :focus-visible { outline: 2px solid var(--live); outline-offset: 2px; border-radius: 4px; }
+
+  .mono {
+    font-family: "Fragment Mono", monospace;
+    font-size: .82em;
+    letter-spacing: -.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- App bar ---------- */
+  .appbar {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px clamp(16px, 4vw, 40px);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.01em; font-size: 16px; }
+  .brand svg { display: block; }
+  .brand .mark-bg { fill: var(--btn-ink-bg); }
+  .brand .mark-fg { stroke: var(--live); }
+  .crumb { color: var(--faint); font-size: 13.5px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .crumb .sep { color: var(--line-strong); }
+  .crumb b { color: var(--muted); font-weight: 500; white-space: nowrap; }
+  .appbar .kbd-hint { margin-left: auto; color: var(--faint); font-size: 12.5px; display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+  kbd {
+    font-family: "Fragment Mono", monospace; font-size: 11px;
+    background: var(--panel); border: 1px solid var(--line-strong); border-bottom-width: 2px;
+    border-radius: 4px; padding: 1px 5px; color: var(--muted);
+  }
+
+  /* ---------- Shell ---------- */
+  .shell {
+    display: grid; grid-template-columns: 232px minmax(0, 1fr);
+    gap: clamp(20px, 3vw, 44px);
+    max-width: 1180px; margin: 0 auto;
+    padding: clamp(20px, 3.5vw, 44px) clamp(16px, 4vw, 40px) 80px;
+  }
+
+  h1 { font-size: clamp(21px, 2.3vw, 26px); letter-spacing: -.02em; margin: 0 0 4px; grid-column: 1 / -1; }
+  .page-sub { color: var(--muted); margin: 0 0 28px; grid-column: 1 / -1; max-width: 62ch; }
+
+  /* ---------- Nav rail ---------- */
+  .rail { position: sticky; top: 24px; align-self: start; }
+  .rail-label {
+    font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--faint); margin: 2px 0 10px 12px; font-weight: 600;
+  }
+  .rail nav { display: flex; flex-direction: column; gap: 2px; }
+  .rail a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px; border-radius: 8px;
+    color: var(--muted); text-decoration: none; font-weight: 500; font-size: 14px;
+    border: 1px solid transparent;
+    transition: background var(--speed), color var(--speed);
+  }
+  .rail a:hover { background: var(--panel); color: var(--ink); }
+  .rail a .lamp {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--lamp-off); flex: none;
+    transition: background var(--speed), box-shadow var(--speed);
+  }
+  .rail a.is-active {
+    background: var(--panel); color: var(--ink);
+    border-color: var(--line); box-shadow: var(--shadow);
+  }
+  .rail a.is-active .lamp { background: var(--live); box-shadow: 0 0 0 3px var(--live-soft); }
+  .rail a.is-danger { color: var(--danger-ink); }
+  .rail a.is-danger:hover { background: var(--danger-soft); }
+  .rail .rail-note {
+    margin: 18px 12px 0; padding-top: 14px; border-top: 1px solid var(--line);
+    font-size: 12.5px; color: var(--faint); line-height: 1.6;
+  }
+
+  /* ---------- Modules ---------- */
+  .modules { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+  .module {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: clip;
+  }
+  .module-head {
+    display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .module-head h2 {
+    margin: 0; font-size: 13px; font-weight: 700;
+    letter-spacing: .16em; text-transform: uppercase;
+  }
+  .module-head p { margin: 0; color: var(--faint); font-size: 13px; }
+  .module-body { padding: 22px 24px 24px; }
+  .module.danger { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+  .module.danger .module-head { border-bottom-color: color-mix(in srgb, var(--danger) 35%, var(--line)); background: var(--danger-soft); }
+  .module.danger h2 { color: var(--danger-ink); }
+
+  .rule { border: none; border-top: 1px solid var(--line); margin: 22px -24px; }
+
+  /* ---------- Forms ---------- */
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field > label { font-size: 13px; font-weight: 600; }
+  .hint { font-size: 12.5px; color: var(--faint); margin: 0; }
+  input[type="text"], input[type="email"], textarea, select {
+    font: inherit; color: var(--ink);
+    background: var(--well);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px; padding: 9px 12px;
+    width: 100%;
+    transition: border-color var(--speed), background var(--speed);
+  }
+  input:hover, textarea:hover, select:hover { border-color: var(--faint); }
+  input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 2px solid var(--live); outline-offset: 1px; border-color: var(--live);
+  }
+  textarea { resize: vertical; min-height: 88px; line-height: 1.55; }
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23888' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+    padding-right: 34px;
+  }
+  .with-prefix { position: relative; }
+  .with-prefix .prefix {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--faint); pointer-events: none;
+  }
+  .with-prefix input { padding-left: 28px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; }
+  .span-2 { grid-column: 1 / -1; }
+
+  .locked-row { display: flex; align-items: center; gap: 10px; }
+  .locked-row input { flex: 1; color: var(--muted); background: var(--panel-2); }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; font-weight: 600; white-space: nowrap;
+    padding: 4px 9px; border-radius: 999px;
+  }
+  .badge.ok { color: var(--ok); background: var(--ok-soft); border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent); }
+  .badge svg { display: block; }
+
+  .char-count { text-align: right; font-size: 12px; color: var(--faint); }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    font: inherit; font-weight: 600; font-size: 13.5px;
+    display: inline-flex; align-items: center; gap: 8px;
+    border-radius: 8px; padding: 8px 14px;
+    border: 1px solid var(--line-strong);
+    background: var(--panel); color: var(--ink);
+    cursor: pointer;
+    transition: background var(--speed), border-color var(--speed), transform var(--speed), opacity var(--speed);
+  }
+  .btn:hover { border-color: var(--faint); background: var(--panel-2); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--btn-ink-bg); color: var(--btn-ink-fg); border-color: var(--btn-ink-bg); }
+  .btn.primary:hover { opacity: .88; }
+  .btn.subtle { border-color: transparent; color: var(--muted); }
+  .btn.subtle:hover { border-color: var(--line-strong); color: var(--ink); }
+  .btn.danger-outline { color: var(--danger-ink); border-color: color-mix(in srgb, var(--danger) 55%, var(--line-strong)); background: transparent; }
+  .btn.danger-outline:hover { background: var(--danger-soft); border-color: var(--danger); }
+  .btn.danger-solid { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn.danger-solid:hover { opacity: .9; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .btn:disabled:hover { background: var(--danger); }
+  .btn .kbd-in { font-family: "Fragment Mono", monospace; font-size: 11px; opacity: .65; font-weight: 400; }
+
+  /* ---------- Avatar ---------- */
+  .avatar-row { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .avatar-frame {
+    width: 88px; height: 88px; flex: none;
+    border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--line-strong);
+    box-shadow: var(--shadow);
+  }
+  .avatar-frame svg { display: block; width: 100%; height: 100%; }
+  .avatar-meta { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .avatar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* ---------- Switch rows ---------- */
+  .switch-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 18px; align-items: center;
+    padding: 13px 0;
+  }
+  .switch-row + .switch-row { border-top: 1px solid var(--line); }
+  .switch-row .sw-label { font-weight: 600; font-size: 14px; }
+  .switch-row .sw-desc { color: var(--faint); font-size: 12.5px; grid-column: 1; }
+
+  .switch { display: inline-flex; align-items: center; gap: 9px; grid-row: span 2; position: relative; }
+  .switch input { position: absolute; opacity: 0; width: 40px; height: 22px; margin: 0; cursor: pointer; }
+  .switch .track {
+    width: 40px; height: 22px; border-radius: 6px; flex: none;
+    background: var(--well);
+    border: 1px solid var(--line-strong);
+    position: relative;
+    transition: background var(--speed), border-color var(--speed);
+  }
+  .switch .track::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px; border-radius: 4px;
+    background: var(--panel);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 1px 2px rgba(0,0,0,.18);
+    transition: transform var(--speed);
+  }
+  .switch input:checked + .track { background: var(--live); border-color: color-mix(in srgb, var(--live) 60%, var(--ink)); box-shadow: 0 0 0 3px var(--live-soft); }
+  .switch input:checked + .track::after { transform: translateX(18px); background: #fff; border-color: rgba(0,0,0,.25); }
+  .switch input:focus-visible + .track { outline: 2px solid var(--live); outline-offset: 2px; }
+  .switch .state {
+    font-family: "Fragment Mono", monospace; font-size: 11px;
+    color: var(--faint); width: 3ch;
+  }
+  .switch .state::before { content: "OFF"; }
+  .switch input:checked ~ .state { color: var(--live-ink); font-weight: 700; }
+  .switch input:checked ~ .state::before { content: "ON"; }
+  .switch input:disabled + .track { opacity: .5; cursor: not-allowed; }
+  .switch input:disabled { cursor: not-allowed; }
+
+  /* ---------- Delivery matrix ---------- */
+  .matrix-wrap { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel-2); }
+  table.matrix { width: 100%; border-collapse: collapse; }
+  .matrix th, .matrix td { text-align: center; padding: 10px 8px; border-top: 1px solid var(--line); }
+  .matrix thead th { border-top: none; font-family: "Fragment Mono", monospace; font-size: 11px; font-weight: 400; letter-spacing: .08em; color: var(--faint); text-transform: uppercase; padding: 9px 8px; }
+  .matrix th[scope="row"] { text-align: left; font-size: 13.5px; font-weight: 600; padding-left: 14px; }
+  .matrix th[scope="row"] .row-note { display: block; font-weight: 400; font-size: 11.5px; color: var(--faint); }
+  .matrix td { width: 64px; }
+  .matrix tr.is-off th[scope="row"] { color: var(--faint); }
+
+  .led { position: relative; display: inline-block; }
+  .led input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .led .cell {
+    display: grid; place-items: center;
+    width: 26px; height: 26px; border-radius: 7px;
+    background: var(--well); border: 1px solid var(--line-strong);
+    transition: background var(--speed), border-color var(--speed), box-shadow var(--speed);
+  }
+  .led .cell svg { opacity: 0; transition: opacity var(--speed); }
+  .led input:checked + .cell { background: var(--live); border-color: color-mix(in srgb, var(--live) 60%, var(--ink)); box-shadow: 0 0 0 3px var(--live-soft); }
+  .led input:checked + .cell svg { opacity: 1; }
+  .led input:hover:not(:disabled) + .cell { border-color: var(--faint); }
+  .led input:focus-visible + .cell { outline: 2px solid var(--live); outline-offset: 2px; }
+  .led input:disabled + .cell {
+    opacity: .45; cursor: not-allowed;
+    background: repeating-linear-gradient(-45deg, transparent 0 4px, var(--line) 4px 5px), var(--well);
+  }
+  .led input:disabled { cursor: not-allowed; }
+
+  /* ---------- Quiet hours ---------- */
+  .quiet {
+    display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 18px; align-items: center;
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 16px; margin-top: 20px;
+  }
+  .quiet-times { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .quiet-times label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .quiet-times select { width: auto; padding-top: 6px; padding-bottom: 6px; font-family: "Fragment Mono", monospace; font-size: 12.5px; }
+  .quiet-times .dash { color: var(--faint); }
+
+  /* ---------- Save bar ---------- */
+  .save-bar {
+    display: flex; align-items: center; gap: 14px;
+    margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  .save-status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .save-status .lamp {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--live);
+    box-shadow: 0 0 0 3px var(--live-soft);
+  }
+  .save-status.dirty .lamp { background: var(--lamp-off); box-shadow: none; }
+  .save-status .txt.tick { animation: tick 320ms ease-out; }
+  @keyframes tick {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: none; }
+  }
+  .save-bar .spacer { flex: 1; }
+
+  /* ---------- Security ---------- */
+  .sec-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 18px; align-items: center; padding: 4px 0; }
+  .sec-row h3 { margin: 0; font-size: 14px; }
+  .sec-row p { margin: 0; color: var(--faint); font-size: 12.5px; grid-column: 1; }
+  .sec-actions { display: flex; gap: 8px; flex-wrap: wrap; grid-row: span 2; justify-content: end; }
+
+  .twofa-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .sessions { list-style: none; margin: 14px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel-2); }
+  .sessions li {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 14px;
+  }
+  .sessions li + li { border-top: 1px solid var(--line); }
+  .sessions .dev-ico {
+    width: 34px; height: 34px; flex: none;
+    display: grid; place-items: center;
+    border-radius: 8px; background: var(--panel); border: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .sessions .dev-meta { min-width: 0; flex: 1; }
+  .sessions .dev-name { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sessions .dev-sub { color: var(--faint); font-size: 12.5px; }
+  .chip-live {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: "Fragment Mono", monospace; font-size: 10.5px; letter-spacing: .05em;
+    color: var(--live-ink); background: var(--live-soft);
+    border: 1px solid color-mix(in srgb, var(--live) 45%, transparent);
+    padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+  }
+  .chip-live::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--live); }
+
+  /* ---------- Danger zone ---------- */
+  .dz-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 18px; align-items: center; }
+  .dz-row h3 { margin: 0; font-size: 14px; }
+  .dz-row p { margin: 0; color: var(--faint); font-size: 12.5px; grid-column: 1; max-width: 56ch; }
+  .dz-row .btn { grid-row: span 2; justify-self: end; }
+  .confirm-block { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; max-width: 460px; }
+  .confirm-block label { font-size: 13px; color: var(--muted); }
+  .confirm-block label b { color: var(--danger-ink); font-family: "Fragment Mono", monospace; font-weight: 400; font-size: .9em; }
+  .confirm-line { display: flex; gap: 10px; flex-wrap: wrap; }
+  .confirm-line input { flex: 1; min-width: 180px; font-family: "Fragment Mono", monospace; font-size: 13px; }
+  .confirm-line input:focus-visible { outline-color: var(--danger); border-color: var(--danger); }
+  .confirm-help { font-size: 12px; color: var(--faint); min-height: 1.2em; }
+
+  footer.page-foot {
+    max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 48px;
+    color: var(--faint); font-size: 12.5px;
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 960px) {
+    .shell { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .rail { min-width: 0; max-width: 100%; }
+    .rail { position: static; margin-bottom: 16px; }
+    .rail-label { margin-left: 2px; }
+    .rail nav {
+      flex-direction: row; overflow-x: auto; gap: 6px;
+      padding-bottom: 8px;
+      scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+    }
+    .rail a { white-space: nowrap; border-color: var(--line); background: var(--panel); }
+    .rail a.is-active { border-color: var(--line-strong); }
+    .rail .rail-note { display: none; }
+    .appbar .kbd-hint { display: none; }
+  }
+  @media (max-width: 560px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .module-body { padding: 18px 16px 20px; }
+    .module-head { padding: 16px 16px 12px; }
+    .rule { margin-left: -16px; margin-right: -16px; }
+    .sec-actions { grid-row: auto; grid-column: 1; justify-content: start; margin-top: 8px; }
+    .sec-row { grid-template-columns: 1fr; }
+    .dz-row { grid-template-columns: 1fr; }
+    .dz-row .btn { grid-row: auto; justify-self: start; margin-top: 8px; }
+    .sessions li { flex-wrap: wrap; }
+    .sessions .dev-meta { flex-basis: 60%; }
+    .matrix th[scope="row"] { padding-left: 10px; }
+    .matrix td { width: 46px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <span class="brand">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+      <rect class="mark-bg" x="1" y="1" width="24" height="24" rx="7"/>
+      <path class="mark-fg" d="M6 16.5 L11 9.5 L15 16.5 L20 9.5" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Relay
+  </span>
+  <span class="crumb" aria-hidden="true"><span class="sep">/</span> <b>Acme Robotics</b> <span class="sep">/</span> <b>Account settings</b></span>
+  <span class="kbd-hint">Save with <kbd>⌘</kbd><kbd>S</kbd></span>
+</header>
+
+<div class="shell">
+  <h1>Account settings</h1>
+  <p class="page-sub">Your identity, alerts, and security across every workspace you belong to. Changes apply immediately after saving.</p>
+
+  <aside class="rail" aria-label="Settings sections">
+    <p class="rail-label">Console</p>
+    <nav id="railNav">
+      <a href="#profile" class="is-active" aria-current="page"><span class="lamp" aria-hidden="true"></span>Profile</a>
+      <a href="#notifications"><span class="lamp" aria-hidden="true"></span>Notifications</a>
+      <a href="#security"><span class="lamp" aria-hidden="true"></span>Security</a>
+      <a href="#billing"><span class="lamp" aria-hidden="true"></span>Billing</a>
+      <a href="#integrations"><span class="lamp" aria-hidden="true"></span>Integrations</a>
+      <a href="#danger" class="is-danger"><span class="lamp" aria-hidden="true"></span>Danger zone</a>
+    </nav>
+    <p class="rail-note">Tip: press <kbd>G</kbd> then a section key to jump — Relay works fastest from the keyboard.</p>
+  </aside>
+
+  <main class="modules">
+
+    
+    <section class="module" id="profile" aria-labelledby="profile-h">
+      <div class="module-head">
+        <h2 id="profile-h">Profile</h2>
+        <p>How teammates see you in channels, threads, and DMs.</p>
+      </div>
+      <div class="module-body">
+        <form id="profileForm" novalidate>
+          <div class="avatar-row">
+            <div class="avatar-frame" role="img" aria-label="Generated avatar art for Sam Reyes: amber waveform bars with the initials SR">
+              <svg viewBox="0 0 88 88" aria-hidden="true">
+                <rect width="88" height="88" fill="#17181c"/>
+                <g>
+                  <rect x="8"  y="34" width="5" height="20" rx="2" fill="#3b3e44"/>
+                  <rect x="17" y="22" width="5" height="44" rx="2" fill="#f2b135"/>
+                  <rect x="26" y="38" width="5" height="12" rx="2" fill="#6b6f76"/>
+                  <rect x="35" y="14" width="5" height="60" rx="2" fill="#f2b135"/>
+                  <rect x="44" y="28" width="5" height="32" rx="2" fill="#a3a7ae"/>
+                  <rect x="53" y="18" width="5" height="52" rx="2" fill="#f2b135"/>
+                  <rect x="62" y="36" width="5" height="16" rx="2" fill="#6b6f76"/>
+                  <rect x="71" y="24" width="5" height="40" rx="2" fill="#a3a7ae"/>
+                </g>
+                <text x="8" y="80" font-family="Fragment Mono, monospace" font-size="13" fill="#eceae4" letter-spacing="1">SR</text>
+              </svg>
+            </div>
+            <div class="avatar-meta">
+              <p class="hint" style="margin:0">Art generated from <span class="mono">@samreyes</span>. Regenerate for a new pattern, or remove to fall back to initials.</p>
+              <div class="avatar-actions">
+                <button type="button" class="btn">Regenerate art</button>
+                <button type="button" class="btn subtle">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <hr class="rule">
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="displayName">Display name</label>
+              <input type="text" id="displayName" name="displayName" value="Sam Reyes" autocomplete="name">
+              <p class="hint">Shown next to every message you send.</p>
+            </div>
+            <div class="field">
+              <label for="username">Username</label>
+              <div class="with-prefix">
+                <span class="prefix" aria-hidden="true">@</span>
+                <input type="text" id="username" name="username" value="samreyes" autocomplete="username" spellcheck="false">
+              </div>
+              <p class="hint">Teammates mention you as <span class="mono">@samreyes</span>.</p>
+            </div>
+            <div class="field span-2">
+              <label for="email">Email</label>
+              <div class="locked-row">
+                <input type="email" id="email" name="email" value="sam@relay.chat" readonly aria-describedby="email-verified">
+                <span class="badge ok" id="email-verified">
+                  <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 6.4 4.8 9 9.8 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Verified
+                </span>
+              </div>
+              <p class="hint">Sign-in and notification address. Contact a workspace owner to change it.</p>
+            </div>
+            <div class="field span-2">
+              <label for="bio">Bio</label>
+              <textarea id="bio" name="bio" maxlength="280" rows="3">Keeping #shortcuts alive and answering DMs faster than CI finishes. Ask me about window layouts, thread etiquette, or where the coffee is.</textarea>
+              <div class="char-count"><span class="mono" id="bioCount">138/280</span></div>
+            </div>
+            <div class="field span-2">
+              <label for="timezone">Timezone</label>
+              <select id="timezone" name="timezone">
+                <option>Pacific Time (US &amp; Canada)</option>
+                <option>Mountain Time (US &amp; Canada)</option>
+                <option>Central Time (US &amp; Canada)</option>
+                <option>Eastern Time (US &amp; Canada)</option>
+                <option>Greenwich Mean Time</option>
+                <option>Central European Time</option>
+                <option>Japan Standard Time</option>
+              </select>
+              <p class="hint">Used for quiet hours, digests, and message timestamps.</p>
+            </div>
+          </div>
+
+          <div class="save-bar">
+            <p class="save-status" id="saveStatus">
+              <span class="lamp" aria-hidden="true"></span>
+              <span class="txt" role="status" id="saveText">Saved just now</span>
+            </p>
+            <span class="spacer"></span>
+            <button type="button" class="btn subtle" id="discardBtn" hidden>Discard</button>
+            <button type="submit" class="btn primary" id="saveBtn" disabled>Save changes <span class="kbd-in">⌘S</span></button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    
+    <section class="module" id="notifications" aria-labelledby="notif-h">
+      <div class="module-head">
+        <h2 id="notif-h">Notifications</h2>
+        <p>What reaches you, and on which channel.</p>
+      </div>
+      <div class="module-body">
+
+        <div class="switch-row">
+          <span class="sw-label" id="lbl-mentions">Mentions &amp; keywords</span>
+          <label class="switch">
+            <input type="checkbox" checked aria-labelledby="lbl-mentions" data-matrix-master="mentions">
+            <span class="track" aria-hidden="true"></span>
+            <span class="state" aria-hidden="true"></span>
+          </label>
+          <span class="sw-desc">When someone says <span class="mono">@samreyes</span> or a saved keyword.</span>
+        </div>
+
+        <div class="switch-row">
+          <span class="sw-label" id="lbl-dms">Direct messages</span>
+          <label class="switch">
+            <input type="checkbox" checked aria-labelledby="lbl-dms" data-matrix-master="dms">
+            <span class="track" aria-hidden="true"></span>
+            <span class="state" aria-hidden="true"></span>
+          </label>
+          <span class="sw-desc">Every new DM and group message.</span>
+        </div>
+
+        <div class="switch-row">
+          <span class="sw-label" id="lbl-threads">Thread replies</span>
+          <label class="switch">
+            <input type="checkbox" aria-labelledby="lbl-threads" data-matrix-master="threads">
+            <span class="track" aria-hidden="true"></span>
+            <span class="state" aria-hidden="true"></span>
+          </label>
+          <span class="sw-desc">Replies in threads you follow. Off — you'll still see unread badges.</span>
+        </div>
+
+        <div class="switch-row">
+          <span class="sw-label" id="lbl-digest">Weekly digest</span>
+          <label class="switch">
+            <input type="checkbox" checked aria-labelledby="lbl-digest">
+            <span class="track" aria-hidden="true"></span>
+            <span class="state" aria-hidden="true"></span>
+          </label>
+          <span class="sw-desc">A Monday-morning summary of what you missed.</span>
+        </div>
+
+        <hr class="rule">
+
+        <h3 style="margin:0 0 4px; font-size:14px;">Delivery</h3>
+        <p class="hint" style="margin:0 0 14px;">Choose where each alert lands. Rows follow their switch above — turn a switch off and its delivery locks.</p>
+
+        <div class="matrix-wrap">
+          <table class="matrix">
+            <caption class="sr-only" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);">Delivery channels per notification type</caption>
+            <thead>
+              <tr>
+                <th scope="col" style="text-align:left; padding-left:14px;">Type</th>
+                <th scope="col">Email</th>
+                <th scope="col">Push</th>
+                <th scope="col">SMS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-matrix-row="mentions">
+                <th scope="row">Mentions &amp; keywords</th>
+                <td><label class="led"><input type="checkbox" checked aria-label="Mentions and keywords by email"><span class="cell" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.2 6.4 4.8 9 9.8 3.4" fill="none" stroke="#1a1300" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label></td>
+                <td><label class="led"><input type="checkbox" checked aria-label="Mentions and keywords by push"><span class="cell" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.2 6.4 4.8 9 9.8 3.4" fill="none" stroke="#1a1300" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label></td>
+                <td><label class="led"><input type="checkbox" checked aria-label="Mentions and keywords by SMS"><span class="cell" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.2 6.4 4.8 9 9.8 3.4" fill="none" stroke="#1a1300" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label></td>
+              </tr>
+              <tr data-matrix-row="dms">
+                <th scope="row">Direct messages</th>
+                <td><label class="led"><input type="checkbox" aria-label="Direct messages by email"><span class="cell" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.2 6.4 4.8 9 9.8 3.4" fill="none" stroke="#1a1300" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label></td>
+                <td><label class="led"><input type="checkbox" checked aria-label="Direct messages by push"><span class="cell" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.2 6.4 4.8 9 9.8 3.4" fill="none" stroke="#1a1300" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label></td>
+                <td><label class="led"><input type="checkbox" aria-label="Direct messages by SMS"><span class="cell" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.2 6.4 4.8 9 9.8 3.4" fill="none" stroke="#1a1300" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label></td>
+              </tr>
+              <tr data-matrix-row="threads" class="is-off">
+                <th scope="row">Thread replies <span class="row-note">Locked while the switch is off</span></th>
+                <td><label class="led"><input type="checkbox" disabled aria-label="Thread replies by email (unavailable while thread replies are off)"><span class="cell" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.2 6.4 4.8 9 9.8 3.4" fill="none" stroke="#1a1300" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label></td>
+                <td><label class="led"><input type="checkbox" disabled aria-label="Thread replies by push (unavailable while thread replies are off)"><span class="cell" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.2 6.4 4.8 9 9.8 3.4" fill="none" stroke="#1a1300" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label></td>
+                <td><label class="led"><input type="checkbox" disabled aria-label="Thread replies by SMS (unavailable while thread replies are off)"><span class="cell" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.2 6.4 4.8 9 9.8 3.4" fill="none" stroke="#1a1300" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label></td>
+              </tr>
+              <tr>
+                <th scope="row">Weekly digest</th>
+                <td><label class="led"><input type="checkbox" checked aria-label="Weekly digest by email"><span class="cell" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.2 6.4 4.8 9 9.8 3.4" fill="none" stroke="#1a1300" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label></td>
+                <td><label class="led"><input type="checkbox" aria-label="Weekly digest by push"><span class="cell" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.2 6.4 4.8 9 9.8 3.4" fill="none" stroke="#1a1300" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label></td>
+                <td><label class="led"><input type="checkbox" aria-label="Weekly digest by SMS"><span class="cell" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.2 6.4 4.8 9 9.8 3.4" fill="none" stroke="#1a1300" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="quiet">
+          <span class="sw-label" id="lbl-quiet" style="font-weight:600; font-size:14px;">Quiet hours</span>
+          <label class="switch">
+            <input type="checkbox" checked aria-labelledby="lbl-quiet">
+            <span class="track" aria-hidden="true"></span>
+            <span class="state" aria-hidden="true"></span>
+          </label>
+          <span class="sw-desc" style="grid-column:1;">Push and SMS hold until morning. Mentions wait in your inbox.</span>
+          <div class="quiet-times">
+            <label for="quietFrom">From</label>
+            <select id="quietFrom">
+              <option>9:00 PM</option>
+              <option selected>10:00 PM</option>
+              <option>11:00 PM</option>
+              <option>12:00 AM</option>
+            </select>
+            <span class="dash" aria-hidden="true">–</span>
+            <label for="quietTo">until</label>
+            <select id="quietTo">
+              <option>6:00 AM</option>
+              <option>7:00 AM</option>
+              <option selected>8:00 AM</option>
+              <option>9:00 AM</option>
+            </select>
+            <span class="hint" style="margin:0">Pacific Time (US &amp; Canada)</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    
+    <section class="module" id="security" aria-labelledby="sec-h">
+      <div class="module-head">
+        <h2 id="sec-h">Security</h2>
+        <p>Keys, second factors, and everywhere you're signed in.</p>
+      </div>
+      <div class="module-body">
+
+        <div class="sec-row">
+          <h3>Password</h3>
+          <div class="sec-actions">
+            <button type="button" class="btn">Change password</button>
+          </div>
+          <p>Use a long passphrase — Relay never expires passwords on a timer.</p>
+        </div>
+
+        <hr class="rule">
+
+        <div class="sec-row">
+          <h3 class="twofa-title">Two-factor authentication
+            <span class="badge ok">
+              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 6.4 4.8 9 9.8 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Enabled
+            </span>
+          </h3>
+          <div class="sec-actions">
+            <button type="button" class="btn">Manage</button>
+            <button type="button" class="btn subtle">Regenerate backup codes</button>
+          </div>
+          <p>Codes come from your authenticator app. Keep backup codes somewhere safe — regenerating invalidates the old set.</p>
+        </div>
+
+        <hr class="rule">
+
+        <div class="sec-row">
+          <h3>Active sessions</h3>
+          <span class="mono" style="color:var(--faint); font-size:12px;">3 devices</span>
+          <p>Sign out anywhere you don't recognize. Revoking ends that session immediately.</p>
+        </div>
+
+        <ul class="sessions">
+          <li>
+            <span class="dev-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="13" height="8.5" rx="1.2"/><path d="M1.5 14.5h15"/></svg>
+            </span>
+            <span class="dev-meta">
+              <span class="dev-name">MacBook Pro <span class="chip-live">THIS DEVICE</span></span>
+              <span class="dev-sub">San Francisco · Relay desktop app · <span class="mono">active now</span></span>
+            </span>
+          </li>
+          <li>
+            <span class="dev-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="6.5"/><circle cx="9" cy="9" r="2.4"/><path d="M9 2.5v4M3.4 12.2l3.5-1.9M14.6 12.2l-3.5-1.9"/></svg>
+            </span>
+            <span class="dev-meta">
+              <span class="dev-name">Chrome</span>
+              <span class="dev-sub">Berlin · web · <span class="mono">2 days ago</span></span>
+            </span>
+            <button type="button" class="btn danger-outline" data-revoke>Revoke</button>
+          </li>
+          <li>
+            <span class="dev-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="1.5" width="8" height="15" rx="1.8"/><path d="M8 14h2"/></svg>
+            </span>
+            <span class="dev-meta">
+              <span class="dev-name">iPhone 15</span>
+              <span class="dev-sub">San Francisco · Relay for iOS · <span class="mono">5 hours ago</span></span>
+            </span>
+            <button type="button" class="btn danger-outline" data-revoke>Revoke</button>
+          </li>
+        </ul>
+
+      </div>
+    </section>
+
+    
+    <section class="module danger" id="danger" aria-labelledby="danger-h">
+      <div class="module-head">
+        <h2 id="danger-h">Danger zone</h2>
+        <p>Irreversible actions. Read twice, click once.</p>
+      </div>
+      <div class="module-body">
+
+        <div class="dz-row">
+          <h3>Transfer workspace ownership</h3>
+          <button type="button" class="btn danger-outline">Transfer ownership…</button>
+          <p>Hand Acme Robotics to another admin. You'll stay a member, but lose owner controls — billing, member removal, and workspace deletion.</p>
+        </div>
+
+        <hr class="rule">
+
+        <div class="dz-row">
+          <h3>Delete account</h3>
+          <p>Permanently deletes your account, profile, and DM history everywhere. Messages you posted in shared channels remain, attributed to a deactivated account. This cannot be undone.</p>
+        </div>
+        <div class="confirm-block">
+          <label for="confirmDelete">Type <b>samreyes</b> to confirm</label>
+          <div class="confirm-line">
+            <input type="text" id="confirmDelete" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="confirmHelp">
+            <button type="button" class="btn danger-solid" id="deleteBtn" disabled>Delete account</button>
+          </div>
+          <p class="confirm-help" id="confirmHelp" role="status">The button unlocks when the username matches exactly.</p>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="page-foot">
+  <span>Signed in as <span class="mono">sam@relay.chat</span></span>
+  <span aria-hidden="true">·</span>
+  <span>Relay keeps an audit log of every change on this page.</span>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Profile save flow ---------- */
+  var form = document.getElementById("profileForm");
+  var saveBtn = document.getElementById("saveBtn");
+  var discardBtn = document.getElementById("discardBtn");
+  var saveStatus = document.getElementById("saveStatus");
+  var saveText = document.getElementById("saveText");
+  var initial = {};
+
+  function fields() {
+    return ["displayName", "username", "bio", "timezone"].map(function (id) {
+      return document.getElementById(id);
+    });
+  }
+  fields().forEach(function (el) { initial[el.id] = el.value; });
+
+  function isDirty() {
+    return fields().some(function (el) { return el.value !== initial[el.id]; });
+  }
+  function setStatus(dirty) {
+    saveBtn.disabled = !dirty;
+    discardBtn.hidden = !dirty;
+    saveStatus.classList.toggle("dirty", dirty);
+    saveText.textContent = dirty ? "Unsaved changes" : "Saved just now";
+  }
+  form.addEventListener("input", function () { setStatus(isDirty()); });
+
+  function doSave() {
+    if (saveBtn.disabled) return;
+    fields().forEach(function (el) { initial[el.id] = el.value; });
+    setStatus(false);
+    saveText.classList.remove("tick");
+    void saveText.offsetWidth;
+    saveText.classList.add("tick");
+  }
+  form.addEventListener("submit", function (e) { e.preventDefault(); doSave(); });
+  discardBtn.addEventListener("click", function () {
+    fields().forEach(function (el) { el.value = initial[el.id]; });
+    setStatus(false);
+    updateBio();
+  });
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      doSave();
+    }
+  });
+
+  /* ---------- Bio counter ---------- */
+  var bio = document.getElementById("bio");
+  var bioCount = document.getElementById("bioCount");
+  function updateBio() { bioCount.textContent = bio.value.length + "/280"; }
+  bio.addEventListener("input", updateBio);
+  updateBio();
+
+  /* ---------- Notification switches drive their matrix row ---------- */
+  document.querySelectorAll("[data-matrix-master]").forEach(function (sw) {
+    var key = sw.getAttribute("data-matrix-master");
+    var row = document.querySelector('[data-matrix-row="' + key + '"]');
+    if (!row) return;
+    sw.addEventListener("change", function () {
+      row.classList.toggle("is-off", !sw.checked);
+      row.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
+        cb.disabled = !sw.checked;
+      });
+    });
+  });
+
+  /* ---------- Session revoke ---------- */
+  document.querySelectorAll("[data-revoke]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var li = btn.closest("li");
+      li.style.opacity = "0";
+      li.style.transition = "opacity 180ms";
+      window.setTimeout(function () {
+        li.remove();
+        var count = document.querySelectorAll(".sessions li").length;
+        var counter = document.querySelector('#security .mono[style]');
+        if (counter) counter.textContent = count + (count === 1 ? " device" : " devices");
+      }, 200);
+    });
+  });
+
+  /* ---------- Type-to-confirm delete ---------- */
+  var confirmInput = document.getElementById("confirmDelete");
+  var deleteBtn = document.getElementById("deleteBtn");
+  var confirmHelp = document.getElementById("confirmHelp");
+  confirmInput.addEventListener("input", function () {
+    var ok = confirmInput.value.trim() === "samreyes";
+    deleteBtn.disabled = !ok;
+    confirmHelp.textContent = ok
+      ? "Unlocked. This is permanent."
+      : (confirmInput.value.length ? "Doesn't match yet — type the username exactly." : "The button unlocks when the username matches exactly.");
+  });
+
+  /* ---------- Rail scrollspy ---------- */
+  var links = Array.prototype.slice.call(document.querySelectorAll("#railNav a"));
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
+  var sections = ["profile", "notifications", "security", "danger"]
+    .map(function (id) { return document.getElementById(id); });
+
+  function setActive(id) {
+    links.forEach(function (a) {
+      var on = a === byId[id];
+      a.classList.toggle("is-active", on);
+      if (on) { a.setAttribute("aria-current", "page"); } else { a.removeAttribute("aria-current"); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    var visible = {};
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { visible[en.target.id] = en.isIntersecting ? en.intersectionRatio : 0; });
+      var best = null, bestV = 0;
+      sections.forEach(function (s) {
+        if ((visible[s.id] || 0) > bestV) { bestV = visible[s.id]; best = s.id; }
+      });
+      if (best) setActive(best);
+    }, { rootMargin: "-20% 0px -55% 0px", threshold: [0, .2, .5, 1] });
+    sections.forEach(function (s) { io.observe(s); });
+  }
+  links.forEach(function (a) {
+    a.addEventListener("click", function () {
+      var id = a.getAttribute("href").slice(1);
+      if (byId[id] && document.getElementById(id)) setActive(id);
+    });
+  });
+})();
+</script>
+</body>
+</html>

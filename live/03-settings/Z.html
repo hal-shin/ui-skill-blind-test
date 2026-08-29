@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings · Relay</title>
+<meta name="description" content="Account settings for Relay — profile, notifications, security.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;450;500;600;650&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f2f3f6;
+    --panel: #ffffff;
+    --panel-sunken: #f7f8fa;
+    --ink: #171a20;
+    --ink-2: #454c59;
+    --muted: #6b7382;
+    --hairline: #e2e5eb;
+    --hairline-strong: #d2d6de;
+    --accent: #2b50ec;
+    --accent-ink: #ffffff;
+    --accent-soft: #eaeeff;
+    --accent-soft-ink: #22409f;
+    --ok: #157a4a;
+    --ok-soft: #e2f3ea;
+    --danger: #c0392c;
+    --danger-soft: #fbeae8;
+    --danger-hairline: #ecc7c2;
+    --key-bg: #ffffff;
+    --key-edge: #c9cdd6;
+    --shadow: 0 1px 2px rgba(23,26,32,.05), 0 8px 24px -18px rgba(23,26,32,.25);
+    --track-off: #cfd4dd;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1015;
+      --panel: #161a21;
+      --panel-sunken: #11151b;
+      --ink: #e9ebef;
+      --ink-2: #b7bdc9;
+      --muted: #858d9c;
+      --hairline: #262c37;
+      --hairline-strong: #333b49;
+      --accent: #7f97ff;
+      --accent-ink: #0d1015;
+      --accent-soft: #1e2540;
+      --accent-soft-ink: #aebcff;
+      --ok: #4cc58a;
+      --ok-soft: #14291f;
+      --danger: #f0685b;
+      --danger-soft: #2d1a17;
+      --danger-hairline: #4d2c27;
+      --key-bg: #1c212a;
+      --key-edge: #3a4250;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 28px -20px rgba(0,0,0,.7);
+      --track-off: #333b49;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  section[id] { scroll-margin-top: 76px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 450 15px/1.5 "IBM Plex Sans", system-ui, sans-serif;
+    letter-spacing: .005em;
+  }
+  .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    display: flex; align-items: center; gap: 14px;
+    padding: 0 clamp(16px, 4vw, 40px);
+    height: 56px;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--panel);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .wordmark { display: flex; align-items: center; gap: 9px; font-weight: 650; font-size: 16px; letter-spacing: -.01em; }
+  .wordmark svg { display: block; }
+  .crumb { color: var(--muted); font-size: 14px; display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .crumb .sep { color: var(--hairline-strong); }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .cmd-hint {
+    display: flex; align-items: center; gap: 7px;
+    color: var(--muted); font-size: 13px;
+  }
+  kbd {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11px; line-height: 1;
+    padding: 4px 5px 5px;
+    border: 1px solid var(--key-edge);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    background: var(--key-bg);
+    color: var(--ink-2);
+    min-width: 18px; text-align: center;
+  }
+  .avatar-mini {
+    width: 30px; height: 30px; border-radius: 8px; flex: none;
+    background: conic-gradient(from 210deg at 30% 30%, #2b50ec, #7a3fe0 40%, #1e9e7a 75%, #2b50ec);
+    color: #fff; font: 600 11px/30px "IBM Plex Mono", monospace; text-align: center;
+    letter-spacing: .02em;
+  }
+
+  /* ---------- shell ---------- */
+  .shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: clamp(20px, 4vw, 44px) clamp(16px, 4vw, 40px) 96px;
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: start;
+  }
+  .page-head { grid-column: 1 / -1; margin: 0 0 4px; }
+  .page-head h1 { font-size: clamp(22px, 3vw, 27px); font-weight: 650; letter-spacing: -.02em; margin: 0 0 4px; }
+  .page-head p { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+  /* ---------- nav ---------- */
+  .settings-nav { position: sticky; top: 80px; }
+  .nav-group-label {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10.5px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 6px; padding-left: 10px;
+  }
+  .settings-nav ul { list-style: none; margin: 0 0 22px; padding: 0; }
+  .settings-nav a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 10px; border-radius: 8px;
+    color: var(--ink-2); text-decoration: none; font-size: 14.5px; font-weight: 500;
+  }
+  .settings-nav a:hover { background: var(--accent-soft); color: var(--accent-soft-ink); }
+  .settings-nav a .hint { margin-left: auto; display: flex; gap: 3px; opacity: 0; transition: opacity .12s; }
+  .settings-nav a:hover .hint, .settings-nav a:focus-visible .hint, .settings-nav a[aria-current] .hint { opacity: 1; }
+  .settings-nav a[aria-current="page"] {
+    background: var(--accent); color: var(--accent-ink);
+  }
+  .settings-nav a[aria-current="page"] kbd { border-color: transparent; background: rgba(255,255,255,.18); color: inherit; }
+  @media (prefers-color-scheme: dark) {
+    .settings-nav a[aria-current="page"] kbd { background: rgba(13,16,21,.25); }
+  }
+  .settings-nav a.danger-link { color: var(--danger); }
+  .settings-nav a.danger-link:hover { background: var(--danger-soft); color: var(--danger); }
+
+  /* ---------- cards & sections ---------- */
+  .col { min-width: 0; display: grid; gap: 36px; }
+  section h2 { font-size: 17px; font-weight: 650; letter-spacing: -.01em; margin: 0; }
+  .sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+  .sec-head .eyebrow {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sec-desc { margin: 0 0 14px; color: var(--muted); font-size: 14px; max-width: 56ch; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+  }
+  .card + .card { margin-top: 14px; }
+  .card-pad { padding: clamp(18px, 3vw, 26px); }
+  .card-foot {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 14px clamp(18px, 3vw, 26px);
+    border-top: 1px solid var(--hairline);
+    background: var(--panel-sunken);
+    border-radius: 0 0 12px 12px;
+  }
+
+  /* ---------- forms ---------- */
+  .field { display: grid; gap: 6px; }
+  .field label, .field .label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .field .help { font-size: 12.5px; color: var(--muted); }
+  input[type="text"], input[type="email"], textarea, select {
+    font: 450 14.5px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--panel-sunken);
+    border: 1px solid var(--hairline-strong);
+    border-radius: 8px;
+    padding: 9px 12px;
+    width: 100%;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent;
+  }
+  textarea { resize: vertical; min-height: 84px; }
+  select {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 18px) 55%, calc(100% - 13px) 55%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 34px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; }
+  .with-prefix { position: relative; }
+  .with-prefix .prefix {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); font-family: "IBM Plex Mono", monospace; font-size: 13.5px; pointer-events: none;
+  }
+  .with-prefix input { padding-left: 30px; font-family: "IBM Plex Mono", monospace; font-size: 13.5px; }
+  .input-badge-wrap { position: relative; }
+  .input-badge-wrap input { padding-right: 96px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11.5px; font-weight: 600; letter-spacing: .02em;
+    padding: 3px 8px; border-radius: 99px;
+  }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); }
+  .badge.in-input { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); }
+  .count { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--muted); justify-self: end; }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    font: 600 13.5px/1 "IBM Plex Sans", system-ui, sans-serif;
+    letter-spacing: .01em;
+    padding: 9px 14px; border-radius: 8px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--panel); color: var(--ink);
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .btn:hover { border-color: var(--muted); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.primary:hover { filter: brightness(1.07); }
+  .btn.quiet { border-color: transparent; background: transparent; color: var(--ink-2); }
+  .btn.quiet:hover { background: var(--panel-sunken); color: var(--ink); border-color: transparent; }
+  .btn.danger-solid { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn.danger-ghost { color: var(--danger); border-color: var(--danger-hairline); background: transparent; }
+  .btn.danger-ghost:hover { background: var(--danger-soft); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+  .btn kbd { margin-left: 2px; }
+  .btn.primary kbd { border-color: transparent; background: rgba(255,255,255,.2); color: inherit; border-bottom-width: 1px; }
+  @media (prefers-color-scheme: dark) { .btn.primary kbd { background: rgba(13,16,21,.28); } }
+
+  .saved-note { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ok); font-weight: 500; }
+  .saved-note .tick { display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--ok-soft); }
+  .foot-spacer { flex: 1; }
+  .foot-hint { color: var(--muted); font-size: 12.5px; display: inline-flex; gap: 6px; align-items: center; }
+
+  /* ---------- avatar block ---------- */
+  .identity { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-bottom: 22px; }
+  .avatar-lg {
+    width: 76px; height: 76px; border-radius: 18px; flex: none;
+    background:
+      radial-gradient(120% 120% at 20% 15%, rgba(255,255,255,.35), transparent 45%),
+      conic-gradient(from 210deg at 30% 30%, #2b50ec, #7a3fe0 40%, #1e9e7a 75%, #2b50ec);
+    color: #fff; display: grid; place-items: center;
+    font: 600 24px "IBM Plex Mono", monospace;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.18);
+  }
+  .identity .id-meta { display: grid; gap: 3px; }
+  .identity .id-name { font-weight: 650; font-size: 16px; }
+  .identity .id-sub { color: var(--muted); font-size: 13px; font-family: "IBM Plex Mono", monospace; }
+  .identity .id-actions { margin-left: auto; display: flex; gap: 8px; }
+
+  /* ---------- toggles ---------- */
+  .switch {
+    --w: 40px; --h: 23px;
+    width: var(--w); height: var(--h); flex: none;
+    border-radius: 99px; border: none; cursor: pointer;
+    background: var(--track-off);
+    position: relative; transition: background .15s ease;
+    padding: 0;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2.5px; left: 2.5px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0,0,0,.3);
+    transition: transform .15s ease;
+  }
+  .switch[aria-checked="true"] { background: var(--accent); }
+  .switch[aria-checked="true"]::after { transform: translateX(17px); }
+  .switch:disabled { opacity: .4; cursor: not-allowed; }
+
+  .toggle-row {
+    display: flex; align-items: center; gap: 16px;
+    padding: 14px 0;
+  }
+  .toggle-row + .toggle-row { border-top: 1px solid var(--hairline); }
+  .toggle-row .t-text { min-width: 0; }
+  .toggle-row .t-title { font-weight: 600; font-size: 14.5px; }
+  .toggle-row .t-sub { color: var(--muted); font-size: 13px; margin-top: 1px; }
+  .toggle-row .switch { margin-left: auto; }
+  .state-tag {
+    font-family: "IBM Plex Mono", monospace; font-size: 10.5px; letter-spacing: .08em;
+    color: var(--muted); text-transform: uppercase;
+  }
+
+  /* ---------- delivery matrix ---------- */
+  .matrix { width: 100%; border-collapse: collapse; }
+  .matrix caption { text-align: left; padding-bottom: 10px; }
+  .matrix th, .matrix td { padding: 11px 8px; text-align: center; border-top: 1px solid var(--hairline); }
+  .matrix thead th { border-top: none; padding-top: 0; }
+  .matrix th[scope="row"] { text-align: left; font-weight: 600; font-size: 14px; padding-left: 0; }
+  .matrix thead th {
+    font-family: "IBM Plex Mono", monospace; font-size: 10.5px; font-weight: 500;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  }
+  .matrix thead th:first-child { text-align: left; padding-left: 0; }
+  .matrix .row-note { display: block; font-weight: 450; font-size: 12px; color: var(--muted); }
+  .matrix tr.is-muted th, .matrix tr.is-muted td { opacity: .45; }
+  input[type="checkbox"].mx {
+    appearance: none; width: 19px; height: 19px; margin: 0;
+    border: 1.5px solid var(--hairline-strong); border-radius: 6px;
+    background: var(--panel-sunken); cursor: pointer;
+    display: inline-grid; place-items: center; vertical-align: middle;
+  }
+  input[type="checkbox"].mx:checked { background: var(--accent); border-color: var(--accent); }
+  input[type="checkbox"].mx:checked::after {
+    content: ""; width: 9px; height: 5px;
+    border-left: 2px solid var(--accent-ink); border-bottom: 2px solid var(--accent-ink);
+    transform: rotate(-45deg) translateY(-1px);
+  }
+  input[type="checkbox"].mx:disabled { opacity: .8; cursor: not-allowed; background: var(--hairline); }
+
+  .quiet-hours { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .quiet-hours .range { display: inline-flex; align-items: center; gap: 8px; }
+  .quiet-hours select { width: auto; font-family: "IBM Plex Mono", monospace; font-size: 13px; padding: 7px 30px 7px 10px; }
+  .quiet-hours .dash { color: var(--muted); }
+
+  /* ---------- security rows ---------- */
+  .sec-row { display: flex; align-items: center; gap: 16px; padding: 16px 0; flex-wrap: wrap; }
+  .sec-row + .sec-row { border-top: 1px solid var(--hairline); }
+  .sec-row .s-text { min-width: 0; flex: 1 1 260px; }
+  .sec-row .s-title { font-weight: 600; font-size: 14.5px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sec-row .s-sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .sec-row .s-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .session { display: flex; align-items: center; gap: 14px; padding: 13px 0; }
+  .session + .session { border-top: 1px solid var(--hairline); }
+  .session .dev-ic {
+    width: 36px; height: 36px; border-radius: 9px; flex: none;
+    background: var(--panel-sunken); border: 1px solid var(--hairline);
+    display: grid; place-items: center; color: var(--ink-2);
+  }
+  .session .s-meta { min-width: 0; flex: 1; }
+  .session .s-name { font-weight: 600; font-size: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .session .s-detail { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .badge.this-device { background: var(--accent-soft); color: var(--accent-soft-ink); }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); display: inline-block; }
+
+  /* ---------- danger zone ---------- */
+  .card.danger { border-color: var(--danger-hairline); }
+  .card.danger .card-foot { border-top-color: var(--danger-hairline); }
+  .confirm-block { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--danger-hairline); display: grid; gap: 8px; max-width: 420px; }
+  .confirm-block label { font-size: 13px; color: var(--ink-2); font-weight: 500; }
+  .confirm-block label code {
+    font-family: "IBM Plex Mono", monospace; font-size: 12.5px;
+    background: var(--danger-soft); color: var(--danger);
+    padding: 1px 6px; border-radius: 5px;
+  }
+  .confirm-block input { font-family: "IBM Plex Mono", monospace; font-size: 13.5px; }
+  .confirm-block input:focus { outline-color: var(--danger); }
+
+  footer.page-foot {
+    max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px,4vw,40px) 40px;
+    color: var(--muted); font-size: 12.5px; display: flex; gap: 18px; flex-wrap: wrap;
+  }
+  footer.page-foot .mono { font-size: 11.5px; }
+
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; gap: 20px; }
+    .settings-nav { position: static; margin: 0 calc(-1 * clamp(16px, 4vw, 40px)); padding: 0 clamp(16px, 4vw, 40px) 4px; overflow-x: auto; scrollbar-width: none; }
+    .settings-nav::-webkit-scrollbar { display: none; }
+    .settings-nav .nav-scroller { display: flex; gap: 6px; }
+    .nav-group-label { display: none; }
+    .settings-nav ul { display: contents; }
+    .settings-nav a { white-space: nowrap; border: 1px solid var(--hairline); background: var(--panel); }
+    .settings-nav a .hint { display: none; }
+    .cmd-hint { display: none; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .identity .id-actions { margin-left: 0; width: 100%; }
+    .matrix thead th, .matrix td { padding-left: 4px; padding-right: 4px; }
+  }
+  @media (max-width: 460px) {
+    .crumb .home-label { display: none; }
+    .session .dev-ic { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <span class="wordmark">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <rect width="22" height="22" rx="6" fill="var(--accent)"/>
+      <path d="M12.6 4 6.5 12.2h3.6L9 18l6.5-8.4h-3.7L12.6 4Z" fill="var(--accent-ink)"/>
+    </svg>
+    Relay
+  </span>
+  <nav class="crumb" aria-label="Breadcrumb">
+    <span class="home-label">Acme Robotics</span>
+    <span class="sep" aria-hidden="true">/</span>
+    <span aria-current="page">Settings</span>
+  </nav>
+  <div class="topbar-right">
+    <span class="cmd-hint" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd> jump anywhere</span>
+    <span class="avatar-mini" aria-hidden="true">SR</span>
+  </div>
+</header>
+
+<div class="shell">
+  <div class="page-head">
+    <h1>Settings</h1>
+    <p>Your account across every Relay workspace. Press <kbd>g</kbd> then a section key to jump.</p>
+  </div>
+
+  <nav class="settings-nav" aria-label="Settings sections">
+    <div class="nav-scroller">
+      <p class="nav-group-label" id="nav-account">Account</p>
+      <ul aria-labelledby="nav-account">
+        <li><a href="#profile" aria-current="page">Profile <span class="hint" aria-hidden="true"><kbd>g</kbd><kbd>p</kbd></span></a></li>
+        <li><a href="#notifications">Notifications <span class="hint" aria-hidden="true"><kbd>g</kbd><kbd>n</kbd></span></a></li>
+        <li><a href="#security">Security <span class="hint" aria-hidden="true"><kbd>g</kbd><kbd>s</kbd></span></a></li>
+      </ul>
+      <p class="nav-group-label" id="nav-workspace">Workspace</p>
+      <ul aria-labelledby="nav-workspace">
+        <li><a href="#billing">Billing <span class="hint" aria-hidden="true"><kbd>g</kbd><kbd>b</kbd></span></a></li>
+        <li><a href="#integrations">Integrations <span class="hint" aria-hidden="true"><kbd>g</kbd><kbd>i</kbd></span></a></li>
+        <li><a class="danger-link" href="#danger">Danger zone <span class="hint" aria-hidden="true"><kbd>g</kbd><kbd>d</kbd></span></a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="col">
+
+    
+    <section id="profile" aria-labelledby="profile-h">
+      <div class="sec-head"><span class="eyebrow" aria-hidden="true">account</span><h2 id="profile-h">Profile</h2></div>
+      <p class="sec-desc">How you appear to teammates in channels, threads, and the member directory.</p>
+
+      <form class="card" onsubmit="return false;">
+        <div class="card-pad">
+          <div class="identity">
+            <span class="avatar-lg" role="img" aria-label="Avatar for Sam Reyes, initials S R">SR</span>
+            <div class="id-meta">
+              <span class="id-name">Sam Reyes</span>
+              <span class="id-sub">@samreyes · joined Mar 2023</span>
+            </div>
+            <div class="id-actions">
+              <button type="button" class="btn">Change avatar</button>
+              <button type="button" class="btn quiet">Remove</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="display-name">Display name</label>
+              <input id="display-name" name="display-name" type="text" value="Sam Reyes" autocomplete="name">
+              <span class="help">Shown next to every message you send.</span>
+            </div>
+            <div class="field">
+              <label for="username">Username</label>
+              <span class="with-prefix">
+                <span class="prefix" aria-hidden="true">@</span>
+                <input id="username" name="username" type="text" value="samreyes" autocomplete="username" spellcheck="false">
+              </span>
+              <span class="help">Teammates mention you as @samreyes.</span>
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <span class="input-badge-wrap">
+                <input id="email" name="email" type="email" value="sam@relay.chat" autocomplete="email" aria-describedby="email-verified">
+                <span class="badge ok in-input" id="email-verified">
+                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 5.2 4 7.7l4.5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Verified
+                </span>
+              </span>
+              <span class="help">Login, receipts, and email notifications go here.</span>
+            </div>
+            <div class="field">
+              <label for="timezone">Timezone</label>
+              <select id="timezone" name="timezone">
+                <option>Pacific Time (US &amp; Canada)</option>
+                <option>Mountain Time (US &amp; Canada)</option>
+                <option>Central Time (US &amp; Canada)</option>
+                <option>Eastern Time (US &amp; Canada)</option>
+                <option>UTC</option>
+                <option>Central European Time</option>
+                <option>Japan Standard Time</option>
+              </select>
+              <span class="help">Sets when quiet hours and digests fire.</span>
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label for="bio">Bio</label>
+              <textarea id="bio" name="bio" maxlength="240" aria-describedby="bio-count">Infra engineer on the platform team. Ask me about deploys, on-call, or where the good espresso is. Usually online 9–5 PT.</textarea>
+              <span class="count" id="bio-count">128 / 240</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-foot">
+          <button type="submit" class="btn primary" id="save-profile">Save changes <kbd aria-hidden="true">⌘</kbd><kbd aria-hidden="true">S</kbd></button>
+          <span class="saved-note" id="saved-note" role="status">
+            <span class="tick" aria-hidden="true">
+              <svg width="9" height="9" viewBox="0 0 10 10" fill="none"><path d="M1.5 5.2 4 7.7l4.5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            Saved just now
+          </span>
+          <span class="foot-spacer"></span>
+          <span class="foot-hint">Changes sync to all 4 of your workspaces</span>
+        </div>
+      </form>
+    </section>
+
+    
+    <section id="notifications" aria-labelledby="notifications-h">
+      <div class="sec-head"><span class="eyebrow" aria-hidden="true">account</span><h2 id="notifications-h">Notifications</h2></div>
+      <p class="sec-desc">Decide what interrupts you. Everything else waits in your inbox until you're ready.</p>
+
+      <div class="card">
+        <div class="card-pad" role="group" aria-label="Notification types">
+          <div class="toggle-row">
+            <div class="t-text">
+              <div class="t-title">Mentions &amp; keywords</div>
+              <div class="t-sub">@samreyes, @here, and your 3 saved keywords</div>
+            </div>
+            <span class="state-tag" id="st-mentions">On</span>
+            <button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="st-mentions" aria-label="Mentions and keywords notifications" data-state="st-mentions"></button>
+          </div>
+          <div class="toggle-row">
+            <div class="t-text">
+              <div class="t-title">Direct messages</div>
+              <div class="t-sub">1:1 conversations and group DMs</div>
+            </div>
+            <span class="state-tag" id="st-dms">On</span>
+            <button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="st-dms" aria-label="Direct message notifications" data-state="st-dms"></button>
+          </div>
+          <div class="toggle-row">
+            <div class="t-text">
+              <div class="t-title">Thread replies</div>
+              <div class="t-sub">New replies in threads you've posted in</div>
+            </div>
+            <span class="state-tag" id="st-threads">Off</span>
+            <button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="st-threads" aria-label="Thread reply notifications" data-state="st-threads" data-matrix-row="threads"></button>
+          </div>
+          <div class="toggle-row">
+            <div class="t-text">
+              <div class="t-title">Weekly digest</div>
+              <div class="t-sub">Monday summary of channels you follow</div>
+            </div>
+            <span class="state-tag" id="st-digest">On</span>
+            <button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="st-digest" aria-label="Weekly digest notifications" data-state="st-digest"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-pad">
+          <table class="matrix">
+            <caption>
+              <span class="label" style="font-size:13px; font-weight:600; color:var(--ink-2);">Delivery</span>
+              <span class="help" style="display:block; font-size:12.5px; color:var(--muted);">Choose where each kind of notification reaches you. SMS is reserved for direct messages only on your plan.</span>
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Type</th>
+                <th scope="col">Email</th>
+                <th scope="col">Push</th>
+                <th scope="col">SMS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Mentions &amp; keywords</th>
+                <td><input type="checkbox" class="mx" checked aria-label="Mentions and keywords by email"></td>
+                <td><input type="checkbox" class="mx" checked aria-label="Mentions and keywords by push"></td>
+                <td><input type="checkbox" class="mx" disabled aria-label="Mentions and keywords by SMS (not available on your plan)"></td>
+              </tr>
+              <tr>
+                <th scope="row">Direct messages</th>
+                <td><input type="checkbox" class="mx" aria-label="Direct messages by email"></td>
+                <td><input type="checkbox" class="mx" checked aria-label="Direct messages by push"></td>
+                <td><input type="checkbox" class="mx" checked aria-label="Direct messages by SMS"></td>
+              </tr>
+              <tr class="is-muted" id="mx-threads">
+                <th scope="row">Thread replies <span class="row-note">Turn on thread replies above to configure</span></th>
+                <td><input type="checkbox" class="mx" disabled aria-label="Thread replies by email (turn on thread replies to configure)"></td>
+                <td><input type="checkbox" class="mx" disabled aria-label="Thread replies by push (turn on thread replies to configure)"></td>
+                <td><input type="checkbox" class="mx" disabled aria-label="Thread replies by SMS (turn on thread replies to configure)"></td>
+              </tr>
+              <tr>
+                <th scope="row">Weekly digest</th>
+                <td><input type="checkbox" class="mx" checked aria-label="Weekly digest by email"></td>
+                <td><input type="checkbox" class="mx" aria-label="Weekly digest by push"></td>
+                <td><input type="checkbox" class="mx" disabled aria-label="Weekly digest by SMS (not available on your plan)"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-pad">
+          <div class="toggle-row" style="padding-top:0;">
+            <div class="t-text">
+              <div class="t-title">Quiet hours</div>
+              <div class="t-sub">Push and SMS hold until morning. Mentions still land in your inbox.</div>
+            </div>
+            <span class="state-tag" id="st-quiet">On</span>
+            <button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="st-quiet" aria-label="Quiet hours" data-state="st-quiet"></button>
+          </div>
+          <div class="quiet-hours" style="padding-top:12px; border-top:1px solid var(--hairline);">
+            <span class="range">
+              <label class="visually-hidden" for="quiet-from">Quiet hours start</label>
+              <select id="quiet-from">
+                <option>9:00 PM</option>
+                <option selected>10:00 PM</option>
+                <option>11:00 PM</option>
+                <option>12:00 AM</option>
+              </select>
+              <span class="dash" aria-hidden="true">→</span>
+              <label class="visually-hidden" for="quiet-to">Quiet hours end</label>
+              <select id="quiet-to">
+                <option>6:00 AM</option>
+                <option>7:00 AM</option>
+                <option selected>8:00 AM</option>
+                <option>9:00 AM</option>
+              </select>
+            </span>
+            <span class="foot-hint">Every day · Pacific Time (US &amp; Canada)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+    <section id="security" aria-labelledby="security-h">
+      <div class="sec-head"><span class="eyebrow" aria-hidden="true">account</span><h2 id="security-h">Security</h2></div>
+      <p class="sec-desc">Keys to the account. Review these whenever a device changes hands.</p>
+
+      <div class="card">
+        <div class="card-pad">
+          <div class="sec-row" style="padding-top:0;">
+            <div class="s-text">
+              <div class="s-title">Password</div>
+              <div class="s-sub">Last changed 4 months ago</div>
+            </div>
+            <div class="s-actions">
+              <button type="button" class="btn">Change password</button>
+            </div>
+          </div>
+          <div class="sec-row" style="padding-bottom:0;">
+            <div class="s-text">
+              <div class="s-title">Two-factor authentication
+                <span class="badge ok">
+                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 5.2 4 7.7l4.5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Enabled
+                </span>
+              </div>
+              <div class="s-sub">Via authenticator app · 8 backup codes remaining</div>
+            </div>
+            <div class="s-actions">
+              <button type="button" class="btn">Manage</button>
+              <button type="button" class="btn quiet">Regenerate backup codes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-pad">
+          <div class="sec-head" style="margin-bottom:2px;"><h3 style="font-size:14px; font-weight:650; margin:0;">Active sessions</h3><span class="state-tag">3 devices</span></div>
+          <p class="help" style="color:var(--muted); font-size:12.5px; margin:2px 0 6px;">Revoking a session signs that device out immediately.</p>
+
+          <div class="session">
+            <span class="dev-ic" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="2.5" y="4" width="15" height="9.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 16h17" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </span>
+            <div class="s-meta">
+              <div class="s-name">MacBook Pro <span class="badge this-device"><span class="live-dot" aria-hidden="true"></span>This device</span></div>
+              <div class="s-detail">San Francisco, US · Relay for macOS · active now</div>
+            </div>
+          </div>
+
+          <div class="session">
+            <span class="dev-ic" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 10h15M10 2.5c2.2 2 3.2 4.6 3.2 7.5S12.2 15.5 10 17.5c-2.2-2-3.2-4.6-3.2-7.5S7.8 4.5 10 2.5Z" stroke="currentColor" stroke-width="1.2"/></svg>
+            </span>
+            <div class="s-meta">
+              <div class="s-name">Chrome</div>
+              <div class="s-detail">Berlin, DE · last active 2 days ago</div>
+            </div>
+            <button type="button" class="btn quiet revoke" data-session="Chrome in Berlin">Revoke</button>
+          </div>
+
+          <div class="session">
+            <span class="dev-ic" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="6" y="2.5" width="8" height="15" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M9 15.5h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </span>
+            <div class="s-meta">
+              <div class="s-name">iPhone 15</div>
+              <div class="s-detail">San Francisco, US · last active 5 hours ago</div>
+            </div>
+            <button type="button" class="btn quiet revoke" data-session="iPhone 15 in San Francisco">Revoke</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+    <section id="danger" aria-labelledby="danger-h">
+      <div class="sec-head"><span class="eyebrow" aria-hidden="true">workspace</span><h2 id="danger-h" style="color:var(--danger);">Danger zone</h2></div>
+      <p class="sec-desc">Actions here are permanent or hard to undo. Read twice, click once.</p>
+
+      <div class="card danger">
+        <div class="card-pad">
+          <div class="sec-row" style="padding-top:0;">
+            <div class="s-text">
+              <div class="s-title">Transfer workspace ownership</div>
+              <div class="s-sub">Hand Acme Robotics to another admin. You'll stay on as a member.</div>
+            </div>
+            <div class="s-actions">
+              <button type="button" class="btn danger-ghost">Transfer ownership</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card danger">
+        <div class="card-pad">
+          <div class="sec-row" style="padding-top:0; padding-bottom:0;">
+            <div class="s-text">
+              <div class="s-title" style="color:var(--danger);">Delete account</div>
+              <div class="s-sub">Removes your profile, message history stays attributed to "Deactivated member." This cannot be undone.</div>
+            </div>
+          </div>
+          <div class="confirm-block">
+            <label for="confirm-delete">Type <code>samreyes</code> to confirm</label>
+            <input type="text" id="confirm-delete" autocomplete="off" spellcheck="false" placeholder="samreyes" aria-describedby="confirm-help">
+            <span class="help" id="confirm-help" style="font-size:12.5px; color:var(--muted);">The button stays locked until the username matches exactly.</span>
+            <div>
+              <button type="button" class="btn danger-solid" id="delete-btn" disabled>Delete my account</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<footer class="page-foot">
+  <span>Relay · settings</span>
+  <span class="mono">v4.19 · all changes autosave except profile</span>
+</footer>
+
+<script>
+  (function () {
+    "use strict";
+
+    // Toggle switches
+    var stateLabels = { true: "On", false: "Off" };
+    document.querySelectorAll(".switch[role=switch]").forEach(function (sw) {
+      sw.addEventListener("click", function () {
+        if (sw.disabled) return;
+        var next = sw.getAttribute("aria-checked") !== "true";
+        sw.setAttribute("aria-checked", String(next));
+        var tag = document.getElementById(sw.dataset.state || "");
+        if (tag) tag.textContent = stateLabels[next];
+        // Thread replies master toggle gates its matrix row
+        if (sw.dataset.matrixRow === "threads") {
+          var row = document.getElementById("mx-threads");
+          if (row) {
+            row.classList.toggle("is-muted", !next);
+            row.querySelectorAll("input").forEach(function (cb) { cb.disabled = !next; });
+            var note = row.querySelector(".row-note");
+            if (note) note.style.display = next ? "none" : "block";
+          }
+        }
+      });
+    });
+
+    // Profile save
+    var saveBtn = document.getElementById("save-profile");
+    var savedNote = document.getElementById("saved-note");
+    if (saveBtn && savedNote) {
+      saveBtn.addEventListener("click", function () {
+        savedNote.style.display = "inline-flex";
+        savedNote.lastChild.textContent = " Saved just now";
+      });
+    }
+
+    // Bio counter
+    var bio = document.getElementById("bio");
+    var count = document.getElementById("bio-count");
+    if (bio && count) {
+      var update = function () { count.textContent = bio.value.length + " / 240"; };
+      bio.addEventListener("input", update);
+      update();
+    }
+
+    // Session revoke
+    document.querySelectorAll(".revoke").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var row = btn.closest(".session");
+        if (row) {
+          row.style.opacity = "0.4";
+          btn.textContent = "Revoked";
+          btn.disabled = true;
+        }
+      });
+    });
+
+    // Type-to-confirm delete
+    var confirmInput = document.getElementById("confirm-delete");
+    var deleteBtn = document.getElementById("delete-btn");
+    if (confirmInput && deleteBtn) {
+      confirmInput.addEventListener("input", function () {
+        deleteBtn.disabled = confirmInput.value.trim() !== "samreyes";
+      });
+    }
+
+    // Keyboard jumps: g then section key
+    var jumpMap = { p: "profile", n: "notifications", s: "security", d: "danger" };
+    var armed = false, timer = null;
+    document.addEventListener("keydown", function (e) {
+      var t = e.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
+      var k = e.key.toLowerCase();
+      if (k === "g") {
+        armed = true;
+        clearTimeout(timer);
+        timer = setTimeout(function () { armed = false; }, 1200);
+        return;
+      }
+      if (armed && jumpMap[k]) {
+        var el = document.getElementById(jumpMap[k]);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        armed = false;
+      }
+    });
+  })();
+</script>
+</body>
+</html>

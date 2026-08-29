@@ -1,0 +1,114 @@
+{
+  "tasks": [
+    {
+      "id": "01-landing",
+      "title": "SaaS landing page — Driftwatch",
+      "labels": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "brief": "# Task 1 — SaaS landing page: Driftwatch\n\nBuild the marketing landing page for **Driftwatch**, an uptime and incident monitoring service aimed at indie developers and small teams. Tone: developer-focused, trustworthy, a little opinionated — this is a product page that has to convert skeptical engineers.\n\n## Required content\n\n**Navigation**: Driftwatch logo/wordmark, links (Features, Pricing, Docs, Changelog), Sign in, primary CTA.\n\n**Hero**: headline and subhead are yours to write (value prop: know your stuff is down before your users do). Primary CTA \"Start monitoring free\", secondary CTA \"Live demo\". Some visual representation of the product (dashboard glimpse, status graph, terminal — your call, inline SVG/CSS only).\n\n**Features** (4):\n1. **60-second setup** — paste a URL, get your first check running before your coffee cools. No agents, no SDKs.\n2. **Probes from 12 regions** — every check runs from up to 12 global regions, so you know if it's down everywhere or just in Sydney.\n3. **Alerts that respect you** — Slack, SMS, email, webhooks. Smart grouping means one incident is one notification, not forty.\n4. **Public status pages** — a hosted status page on your own domain, updated automatically the moment a check fails.\n\n**Stats bar**: 99.99% of checks delivered on time · 12 probe regions · 4,200+ teams monitoring · 38M checks per day.\n\n**Testimonials** (3):\n- \"Driftwatch paged me 4 minutes before the first customer email came in. That's the whole product, and it's worth every cent.\" — Maya Okafor, CTO at Parcelcraft\n- \"We replaced a $340/month enterprise tool with Driftwatch Pro and honestly got better alerting.\" — Jonas Lindqvist, founder of Hearthside\n- \"The status page alone saved our support inbox during the big AWS wobble last spring.\" — Priya Raman, platform lead at Copperline\n\n**Pricing teaser**: Free (5 checks, 1-minute intervals, community support) and Pro at $9/month (unlimited checks, 15-second intervals, SMS alerts, status pages). Link to full pricing.\n\n**Final CTA section** + **footer** (product/company/legal link columns, social links).\n",
+      "checks": {
+        "X": {
+          "consoleErrors": 0,
+          "axeNodes": 7,
+          "axeRules": [
+            "color-contrast",
+            "definition-list"
+          ],
+          "mobileOverflowPx": 0
+        },
+        "Y": {
+          "consoleErrors": 0,
+          "axeNodes": 4,
+          "axeRules": [
+            "color-contrast"
+          ],
+          "mobileOverflowPx": 0
+        },
+        "Z": {
+          "consoleErrors": 0,
+          "axeNodes": 5,
+          "axeRules": [
+            "color-contrast"
+          ],
+          "mobileOverflowPx": 0
+        }
+      }
+    },
+    {
+      "id": "02-dashboard",
+      "title": "Analytics dashboard — Lumenlog",
+      "labels": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "brief": "# Task 2 — Analytics dashboard: Lumenlog\n\nBuild the **Overview screen** of Lumenlog, a product analytics web app. This is a working-tool surface: data density, scanability, and calm confidence beat marketing flair. Design the full app shell plus the overview content. All data below must appear and should look like a real product, not a mockup.\n\n## Required content\n\n**App shell**: sidebar navigation (Overview — active, Events, Funnels, Users, Retention, Settings) with a workspace/project switcher labelled \"Acme Web\" and a user avatar/menu for \"Dana Whitfield\". Top area includes a date-range control showing \"Last 30 days\" and an \"Export\" action.\n\n**KPI tiles** (4):\n- Active users: **48,210** (+12.4% vs previous 30 days)\n- Events tracked: **1.24M** (+3.1%)\n- Signup conversion: **3.8%** (−0.4 pt)\n- Avg. session: **4m 12s** (+18s)\n\n**Main chart**: \"Events — last 30 days\" time series (render as inline SVG with a plausible daily shape: weekday peaks around 45–52k, weekend dips around 28–33k, one visible spike near day 22 at ~61k). Include axis labels and a hover/legend treatment (static is fine).\n\n**Top events table** (8 rows: event, count, unique users, 30-day trend):\n| page_view | 512,400 | 46,120 | +4% |\n| session_start | 214,800 | 48,210 | +12% |\n| file_upload | 98,340 | 11,904 | +22% |\n| checkout_started | 41,220 | 9,876 | −2% |\n| checkout_completed | 18,660 | 8,412 | −1% |\n| invite_sent | 12,304 | 3,210 | +31% |\n| plan_upgraded | 2,841 | 2,614 | +9% |\n| api_key_created | 1,922 | 1,745 | +6% |\n\n**Top pages panel** (5): /dashboard 132k · /editor 98k · /pricing 64k · /docs/getting-started 41k · /settings 22k.\n\n**Live feed panel**: a short \"happening now\" stream of 5 recent events with relative timestamps (e.g. \"checkout_completed · Berlin · 12s ago\") — invent plausible entries.\n\nEmpty chrome (search, notifications bell, help) welcome where it makes the shell feel real.\n",
+      "checks": {
+        "X": {
+          "consoleErrors": 0,
+          "axeNodes": 24,
+          "axeRules": [
+            "color-contrast"
+          ],
+          "mobileOverflowPx": 0
+        },
+        "Y": {
+          "consoleErrors": 0,
+          "axeNodes": 52,
+          "axeRules": [
+            "color-contrast"
+          ],
+          "mobileOverflowPx": 0
+        },
+        "Z": {
+          "consoleErrors": 0,
+          "axeNodes": 14,
+          "axeRules": [
+            "color-contrast"
+          ],
+          "mobileOverflowPx": 0
+        }
+      }
+    },
+    {
+      "id": "03-settings",
+      "title": "Settings page — Relay",
+      "labels": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "brief": "# Task 3 — Settings page: Relay\n\nBuild the **account settings surface** of Relay, a team messaging app (think: a fast, keyboard-first Slack alternative). This is unglamorous app UI — the test is craft in forms, states, grouping, and hierarchy. Desktop-first app surface, but it must still hold together at 390px.\n\n## Required content\n\n**Settings navigation** (sidebar or tabs): Profile — active, Notifications, Security, Billing, Integrations, Danger zone. (Billing and Integrations are nav-only; their panels don't need building.)\n\n**Profile section**:\n- Avatar (initials or generated art), with change/remove affordance\n- Display name: \"Sam Reyes\" · Username: \"@samreyes\"\n- Email: sam@relay.chat (verified badge)\n- Bio textarea with some existing text\n- Timezone select showing \"Pacific Time (US & Canada)\"\n- A save affordance with a \"Saved just now\" state visible\n\n**Notifications section**:\n- Grouped toggles: Mentions & keywords (on), Direct messages (on), Thread replies (off), Weekly digest (on)\n- A per-channel matrix or grouping for delivery: Email / Push / SMS — show at least mentions and DMs configured differently\n- Quiet hours: 10:00 PM – 8:00 AM (enabled)\n\n**Security section**:\n- Change password affordance\n- Two-factor authentication: enabled via authenticator app, with manage/regenerate backup codes\n- Active sessions (3): MacBook Pro · San Francisco · this device — Chrome · Berlin · 2 days ago (Revoke) — iPhone 15 · San Francisco · 5 hours ago (Revoke)\n\n**Danger zone**:\n- Transfer workspace ownership\n- Delete account — destructive styling, and the confirm affordance must communicate friction (e.g. type-to-confirm), disabled until satisfied\n\nStates matter: show at least one control in each of on/off, one disabled control, and the saved indicator. Everything labelled and accessible.\n",
+      "checks": {
+        "X": {
+          "consoleErrors": 0,
+          "axeNodes": 2,
+          "axeRules": [
+            "color-contrast"
+          ],
+          "mobileOverflowPx": 0
+        },
+        "Y": {
+          "consoleErrors": 0,
+          "axeNodes": 2,
+          "axeRules": [
+            "color-contrast"
+          ],
+          "mobileOverflowPx": 0
+        },
+        "Z": {
+          "consoleErrors": 0,
+          "axeNodes": 16,
+          "axeRules": [
+            "color-contrast"
+          ],
+          "mobileOverflowPx": 0
+        }
+      }
+    }
+  ],
+  "sealed": "EVdUVkhBBwcWGhpKVlIeTHVSX0cNGBoKEwBDAkQWFgdEEwZHQg8pR19JHxxKFA0PSksoUU4PPQUVC04TBAcHD1cZS0cdVEQWEgdFFgcEHElSXx5JMldeRQNfCQcGFhpJWQwAHUQXC0dHSCxGXUdkCxkXEBdMFgQATAFSP0dRSAANSRZFRBReUUQeWRsAGlkZCwIYSE8fRT0PXEs7HgRIFwsEDEEVR0lJM1deRRBESBoaUVgPLkpfTEsCCgsfDxsASgFIFQAVHVZQCQ=="
+}
