@@ -31,4 +31,4 @@ casually spoil the blind — but if you decode it on purpose, that's on you.
 - `live/<round>/<X|Y|Z>.html` — the actual generated pages, served live
 - `shots/<round>/<label>-<desktop|mobile|dark>.png` — full-page screenshots used for side-by-side judging
 
-By [Hal Shin](https://www.youtube.com/@halshin_software).
+By [Hal Shin](https://www.youtube.com/@halshin).
