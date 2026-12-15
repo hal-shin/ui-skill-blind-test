@@ -2,7 +2,7 @@
 
 Try the blind test from the video yourself: three UI-design skills for coding agents, judged blind.
 
-**Live site:** https://hal-shin.github.io/ui-skill-blind-test/
+**Live site:** https://ui-skill-blind-test.halshin.com/
 
 ## How it works
 
